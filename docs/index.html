@@ -399,7 +399,7 @@ html[data-flavor="matrix"] h1,html[data-flavor="matrix"] .brand-text strong{font
 }
 
 /* soft-modern:start */
-/* soft modern v01 (2026-12-20): the homepage look for Skill by Skill pages. Figtree type, flat borders instead of hard shadows, no gloss, plain page background, soft gradient tiles, deep flavor buttons, small press sparkle. Layout unchanged. Applied by tools/soft-modern/apply.py. */
+/* soft modern v02 (2026-12-21; v01 2026-12-20): the homepage look for Skill by Skill pages. Figtree type, flat borders instead of hard shadows, no gloss, plain page background, soft gradient tiles, deep flavor buttons, small press sparkle. Layout unchanged. Applied by tools/soft-modern/apply.py. */
 html:root{--round:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--grad:linear-gradient(145deg,var(--fsoft),color-mix(in srgb,var(--fa) 32%,var(--card)))}
 html:not([data-flavor="matrix"]){--bg:#ffffff;--card:#ffffff;--line:#e3e7ec;--sep:#eef1f4;--chipbg:#f2f4f6;--field:#f4f5f7;--shadow:none}
 html[data-theme="dark"]:not([data-flavor="matrix"]){--bg:#111319;--card:#1a1d26;--line:#2c303c;--sep:#242833;--chipbg:#242833;--field:#1e212b}
@@ -437,6 +437,29 @@ html #palette[hidden],html #colors[hidden],html #palhint,html .palhint{display:n
 .burst i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--fb);animation:burst .55s cubic-bezier(.2,.7,.3,1) forwards}
 .burst i.px{left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:1px;background:var(--fa)}
 @keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+/* 3D art and motion (v02, 2026-12-21): Fluent Emoji 3D art (Microsoft, MIT) in assets/art, bold type, scroll reveal, floating art, card tilt. All motion off under reduced motion. */
+.art3d{display:block;filter:drop-shadow(0 6px 8px rgba(20,40,70,.16));transition:transform .3s cubic-bezier(.2,.8,.3,1.2)}
+html .rowicon:has(.art3d),html .spot:has(.art3d),html .gicon:has(.art3d),html .topic-ico:has(.art3d){background:var(--grad)}
+html .rowicon .art3d{width:34px;height:34px}
+html .spot .art3d{width:80%;height:auto}
+html .who-icon>.art3d,html .type-icon>.art3d,html .usecase-icon>.art3d,html .project-link-icon>.art3d{width:1.3em;height:1.3em;display:inline-block}
+html .skill-item .rowicon:has(.art3d){width:60px;height:60px;border-radius:18px}
+html .skill-item .rowicon .art3d{width:46px;height:46px}
+html .rowicon:has(.art3d){width:48px;height:48px;border-radius:15px}
+@media (hover:hover){html a:hover .art3d,html button:hover .art3d,html summary:hover .art3d{transform:translateY(-3px) rotate(-4deg) scale(1.08)}}
+.artstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;height:auto}
+.artstrip span{aspect-ratio:1/.9;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--grad)}
+.artstrip .art3d{width:58%;height:auto}
+.artstrip span:nth-child(1) .art3d{animation:bob 5s ease-in-out infinite}
+.artstrip span:nth-child(2) .art3d{animation:bob 5s ease-in-out -1.6s infinite}
+.artstrip span:nth-child(3) .art3d{animation:bob 5s ease-in-out -3.2s infinite}
+.heroart{animation:bob 6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+html h1{font-weight:800;letter-spacing:-.035em;line-height:1.05}
+html .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.3,1)}
+html .rv.in{opacity:1;transform:none}
+@media (min-width:1024px){html .card.press,html a.card{transform-style:preserve-3d}}
+@media (prefers-reduced-motion:reduce){html .rv{opacity:1;transform:none}.art3d,.artstrip .art3d,.heroart{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 /* soft-modern:end */
 </style>
@@ -499,7 +522,7 @@ html #palette[hidden],html #colors[hidden],html #palhint,html .palhint{display:n
     </div>
     <div class="types-grid">
       <div class="type-card">
-        <div class="type-icon">📄</div>
+        <div class="type-icon"><img class="art3d" src="assets/art/page_facing_up_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <h3>PDF</h3>
         <p>Print-ready fictional business documents, formatted and signed.</p>
         <div class="type-examples">
@@ -510,7 +533,7 @@ html #palette[hidden],html #colors[hidden],html #palhint,html .palhint{display:n
         </div>
       </div>
       <div class="type-card">
-        <div class="type-icon">📝</div>
+        <div class="type-icon"><img class="art3d" src="assets/art/memo_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <h3>Word (.docx)</h3>
         <p>Editable Word documents with realistic formatting and content.</p>
         <div class="type-examples">
@@ -521,7 +544,7 @@ html #palette[hidden],html #colors[hidden],html #palhint,html .palhint{display:n
         </div>
       </div>
       <div class="type-card">
-        <div class="type-icon">📊</div>
+        <div class="type-icon"><img class="art3d" src="assets/art/bar_chart_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <h3>Excel (.xlsx)</h3>
         <p>Clean or intentionally messy datasets — perfect for ETL testing and cleanup drills.</p>
         <div class="type-examples">
@@ -531,7 +554,7 @@ html #palette[hidden],html #colors[hidden],html #palhint,html .palhint{display:n
         </div>
       </div>
       <div class="type-card">
-        <div class="type-icon">🌐</div>
+        <div class="type-icon"><img class="art3d" src="assets/art/globe_with_meridians_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <h3>HTML</h3>
         <p>Rendered web-style documents for scraping tests and UI demos.</p>
         <div class="type-examples">
@@ -552,32 +575,32 @@ html #palette[hidden],html #colors[hidden],html #palhint,html .palhint{display:n
     <p class="section-sub">Anyone who's ever pasted a real customer name into a demo spreadsheet knows why this exists.</p>
     <div class="usecases-grid">
       <div class="usecase-card">
-        <div class="usecase-icon">🧪</div>
+        <div class="usecase-icon"><img class="art3d" src="assets/art/test_tube_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <h3>QA &amp; Testing</h3>
         <p>Feed your pipelines, parsers, and validators a folder of realistic edge cases. Invoices with long names. Purchase orders with zero amounts. Contracts with weird formatting.</p>
       </div>
       <div class="usecase-card">
-        <div class="usecase-icon">🎤</div>
+        <div class="usecase-icon"><img class="art3d" src="assets/art/microphone_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <h3>Demos &amp; Presentations</h3>
         <p>Stop blurring customer names in screenshots. Generate a folder of fictional but convincing documents before every demo. Looks real. Is completely safe to share.</p>
       </div>
       <div class="usecase-card">
-        <div class="usecase-icon">🔁</div>
+        <div class="usecase-icon"><img class="art3d" src="assets/art/repeat_button_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <h3>ETL &amp; Data Engineering</h3>
         <p>Test your ingestion logic against controlled volumes. Generate 10 clean files, then 500 messy ones. Repeat until the pipeline breaks — that's the point.</p>
       </div>
       <div class="usecase-card">
-        <div class="usecase-icon">🎓</div>
+        <div class="usecase-icon"><img class="art3d" src="assets/art/graduation_cap_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <h3>Training &amp; Courses</h3>
         <p>Teaching Excel, SQL, or document processing? Generate a fresh batch of sample files for every class without ever touching real data.</p>
       </div>
       <div class="usecase-card">
-        <div class="usecase-icon">🏗️</div>
+        <div class="usecase-icon"><img class="art3d" src="assets/art/building_construction_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <h3>App Development</h3>
         <p>Seed your dev database, populate a file upload UI, stress-test your storage layer. All with data you can delete without consequence.</p>
       </div>
       <div class="usecase-card">
-        <div class="usecase-icon">🔒</div>
+        <div class="usecase-icon"><img class="art3d" src="assets/art/locked_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <h3>Compliance &amp; Privacy</h3>
         <p>When you can't use real data — HIPAA, GDPR, SOC 2 — but you need realistic data to test against, RecordForge fills the gap with zero legal exposure.</p>
       </div>
@@ -701,28 +724,28 @@ html #palette[hidden],html #colors[hidden],html #palhint,html .palhint{display:n
     <h3>More from Michael Nocito</h3>
     <div class="project-links">
       <a href="https://michaelnocito.github.io/" class="project-link">
-        <div class="project-link-icon">🏠</div>
+        <div class="project-link-icon"><img class="art3d" src="assets/art/house_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <div class="project-link-text">
           <strong>← Michael Nocito — Home</strong>
           <span>Back to the main page and all projects.</span>
         </div>
       </a>
       <a href="https://michaelnocito.github.io/nexus-sql-mystery/" class="project-link">
-        <div class="project-link-icon">🕵️</div>
+        <div class="project-link-icon"><img class="art3d" src="assets/art/detective_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <div class="project-link-text">
           <strong>NEXUS — SQL Mystery Game</strong>
           <span>Learn SQL by solving a $1.87M corporate fraud case. Free.</span>
         </div>
       </a>
       <a href="https://michaelnocito.github.io/spreadsheet-cleaner/" class="project-link">
-        <div class="project-link-icon">🧼</div>
+        <div class="project-link-icon"><img class="art3d" src="assets/art/soap_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <div class="project-link-text">
           <strong>Spreadsheet Cleaner</strong>
           <span>A beginner Python project. Build a real data-cleaning tool.</span>
         </div>
       </a>
       <a href="https://www.linkedin.com/in/michaelnocito" target="_blank" class="project-link">
-        <div class="project-link-icon">💼</div>
+        <div class="project-link-icon"><img class="art3d" src="assets/art/briefcase_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <div class="project-link-text">
           <strong>LinkedIn</strong>
           <span>Implementation analyst · 8 years enterprise implementation</span>
@@ -865,6 +888,13 @@ document.addEventListener('pointerdown',e=>{if(rm.matches||e.button>0)return;con
 const b=document.createElement('span');b.className='burst';b.setAttribute('aria-hidden','true');b.style.left=e.clientX+'px';b.style.top=e.clientY+'px';
 let h='';for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.random()*.5,r=20+Math.random()*18;h+='<i class="'+(i%3?'':'px')+'" style="--dx:'+(Math.cos(a)*r).toFixed(1)+'px;--dy:'+(Math.sin(a)*r).toFixed(1)+'px"></i>'}
 b.innerHTML=h;document.body.appendChild(b);setTimeout(()=>b.remove(),700)},{passive:true});}
+
+/* scroll reveal and card tilt v01 (2026-12-21). Nothing hides without this script; both are off with reduced motion. */
+{const rm=matchMedia('(prefers-reduced-motion: reduce)');
+if(!rm.matches&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+const pick=()=>document.querySelectorAll('main>section,main>.card,main>.band,main>details,main>.sec,main>div>.card,.gcard,.skill-item');
+const vh=innerHeight;pick().forEach(el=>{if(el.classList.contains('rv'))return;const r=el.getBoundingClientRect();if(r.top>vh*0.9){el.classList.add('rv');io.observe(el)}});}
+if(!rm.matches&&matchMedia('(hover:hover) and (min-width:1024px)').matches){document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('a.card,.skill-item,.gcard');document.querySelectorAll('[data-tilt]').forEach(x=>{if(x!==c){x.style.transform='';x.removeAttribute('data-tilt')}});if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.setAttribute('data-tilt','');c.style.transform='perspective(800px) rotateX('+(-y*4).toFixed(2)+'deg) rotateY('+(x*5).toFixed(2)+'deg) translateY(-2px)'},{passive:true});}}
 </script><!-- soft-modern-js:end -->
 </body>
 </html>
