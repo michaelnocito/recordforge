@@ -6,6 +6,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Website
+
+- The install steps clone the repo and run `pip install -e .`, the way INSTALL.md describes. The old command pointed at a package that is not on PyPI.
+
 ## [2.1.0] — 2026-07-19
 
 ### Desktop app — opt-in update check
