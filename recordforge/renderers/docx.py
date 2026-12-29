@@ -74,8 +74,8 @@ def render(data: DocumentData, output_dir: Path) -> GeneratedDoc:
     _remove_table_borders(party_tbl)
 
     for cell, label, party in [
-        (party_tbl.cell(0, 0), "BILL TO", data.buyer),
-        (party_tbl.cell(0, 1), "FROM", data.vendor),
+        (party_tbl.cell(0, 0), data.buyer_label.upper(), data.buyer),
+        (party_tbl.cell(0, 1), data.vendor_label.upper(), data.vendor),
     ]:
         cell.paragraphs[0].clear()
         lbl = cell.paragraphs[0].add_run(label + "\n")

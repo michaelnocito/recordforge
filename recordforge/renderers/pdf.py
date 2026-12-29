@@ -51,7 +51,7 @@ def render(data: DocumentData, output_dir: Path) -> GeneratedDoc:
     styles = getSampleStyleSheet()
     title_style = ParagraphStyle(
         "RFTitle", parent=styles["Normal"],
-        fontName="Helvetica-Bold", fontSize=18, spaceAfter=4,
+        fontName="Helvetica-Bold", fontSize=18, leading=23, spaceAfter=4,
     )
     label_style = ParagraphStyle(
         "RFLabel", parent=styles["Normal"],
@@ -107,7 +107,7 @@ def render(data: DocumentData, output_dir: Path) -> GeneratedDoc:
         ]
 
     party_table = Table(
-        [[_party_cell("BILL TO", data.buyer), _party_cell("FROM", data.vendor)]],
+        [[_party_cell(data.buyer_label.upper(), data.buyer), _party_cell(data.vendor_label.upper(), data.vendor)]],
         colWidths=[3.5 * inch, 3.5 * inch],
     )
     party_table.setStyle(TableStyle([

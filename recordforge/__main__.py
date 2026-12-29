@@ -14,7 +14,7 @@ def main() -> None:
         "RecordForge",
         html=html,
         js_api=api,
-        width=860,
+        width=1080,
         height=780,
         min_size=(700, 600),
         resizable=True,

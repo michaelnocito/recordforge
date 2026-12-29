@@ -1,456 +1,270 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<!--
+RecordForge desktop window
+App brief
+1. Job: someone who cleans or moves data opens this to get a messy test spreadsheet, or a sample document, that looks real and holds no real data.
+2. Core action: pick a list, press Make files. Two taps from opening.
+3. Always in view: what will be made, and the Make files button.
+4. Keep list: messy lists with answer keys and matching documents; 6 document types; 8 data types; documents and data together; how many; seed; PDF, Word, HTML; Excel, CSV, JSON, JSONL; rows; the 8 simple errors with light, medium, heavy; output folder; open a file; open the folder; check for updates.
+5. In the way: a three-step wizard, so everything is on one screen now.
+6. Lessons: none.
+On: accessibility, words, look, screens. Off: hosted pages, sign-in, saved data (nothing is stored), lessons, guides.
+Skipped: palette button and 3D art, because this window works offline and has one short job. Web fonts, for the same reason.
+-->
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RecordForge</title>
 <style>
-body{margin:0;font-family:'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;background:#F5F7F8;color:#09090B}
-.app-shell{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}
-.topbar{background:#fff;border-bottom:1px solid #E4E7EA;padding:12px 24px;font-family:'Space Grotesk','Segoe UI',system-ui,sans-serif;font-size:18px;display:flex;justify-content:space-between;align-items:center}
-.main-content{max-width:700px;margin:32px auto;padding:0 16px}
-.wizard-card{background:#fff;border:1px solid #E4E7EA;border-radius:16px;overflow:hidden}
-.wizard-header{padding:24px;border-bottom:1px solid #E4E7EA;background:#F5F7F8}
-.wizard-body{padding:24px}
-.wizard-footer{padding:16px 24px;border-top:1px solid #E4E7EA;display:flex;justify-content:space-between;align-items:center;background:#F5F7F8}
-.step-indicator{display:flex;gap:8px;margin-bottom:24px}
-.step-item{flex:1;text-align:center;font-size:11px;color:#71717A}
-.step-circle{width:28px;height:28px;border-radius:999px;border:2px solid #C3C7CE;display:inline-flex;align-items:center;justify-content:center;font-size:12px;margin-bottom:4px;background:#F5F7F8}
-.step-item.active .step-circle{border-color:#0E7490;background:#0E7490;color:#fff}
-.step-item.active{color:#0E7490}
-.step-panel{display:none}
-.step-panel.active{display:block}
-.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
-.mode-card{border-radius:12px;border:2px solid #E4E7EA;padding:16px;text-align:center;cursor:pointer;font-size:13px}
-.mode-card.selected{border-color:#0E7490;background:#E0F5F9}
-.type-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.type-card{display:flex;gap:8px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid #E4E7EA;background:#F5F7F8;font-size:12px;cursor:pointer}
-.type-card.selected{border-color:#0E7490;background:#E0F5F9}
-.type-card input{margin-top:2px}
-.field{margin-bottom:16px;font-size:13px}
-.qty-row{display:flex;align-items:center;gap:8px}
-.qty-btn{width:28px;height:28px;border-radius:999px;border:1px solid #C3C7CE;background:#F5F7F8;cursor:pointer}
-.btn{border-radius:999px;padding:8px 18px;font-size:13px;font-weight:600;border:1px solid transparent;cursor:pointer}
-.btn-primary{background:#0E7490;color:#fff;border-color:#0E7490}
-.btn-ghost{background:transparent;color:#52525B;border-color:#C3C7CE}
-.btn-success{background:#0E7490;color:#fff;border-color:#0E7490}
-.folder-row{border-radius:8px;border:1px solid #E4E7EA;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:12px;background:#F5F7F8}
-.folder-path{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.select-wrap{position:relative}
-.select-wrap select{width:100%;padding:8px 28px 8px 10px;border-radius:8px;border:1px solid #E4E7EA;background:#F5F7F8;font-size:13px}
-.output-log{display:none;padding:16px 24px;border-top:1px solid #E4E7EA;font-size:12px}
-.output-log.visible{display:block}
-.output-file{background:#E0F5F9;border-radius:8px;border:1px solid #A5E1ED;padding:8px 10px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
-.output-open-btn{margin-left:auto;font-size:11px;border:none;background:none;color:#0E7490;text-decoration:underline;cursor:pointer}
-.app-footer{text-align:center;padding:16px;font-size:11px;color:#71717A;border-top:1px solid #E4E7EA}
-.link-btn{background:none;border:none;padding:0;font:inherit;font-size:11px;color:#0E7490;cursor:pointer;text-decoration:underline}
-@media(max-width:640px){
-  .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .type-grid{grid-template-columns:1fr}
-}
+:root{--deep:#0a5f78;--main:#0f86a8;--tile:#dff3fa;--bg:#fff;--card:#fff;--ink:#203040;--muted:#566574;--line:#e3e7ec;--control:#7f8d99;--chip:#f2f4f6;--field:#f4f5f7;--on:#fff;--bad:#b0243f;--bad-soft:#fde6ec;--ok-soft:#eaf7dc;--ok:#2f6b0f;
+--sans:"Figtree","Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--deep:#6fd3ee;--main:#6fd3ee;--tile:#1d3a45;--bg:#111319;--card:#1a1d26;--ink:#f1f3fb;--muted:#aab0c8;--line:#2c303c;--control:#7d86a0;--chip:#242833;--field:#1e212b;--on:#0b2730;--bad:#ff9db4;--bad-soft:#3a1d29;--ok-soft:#1f3317;--ok:#b5e58a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 var(--sans);background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.2}
+h1{font-size:22px;font-weight:800}
+h2{font-size:18px;font-weight:700}
+h3{font-size:15px;font-weight:700}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line)}
+.top .note{color:var(--muted);font-size:14px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 24px 24px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.tab{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--control);background:var(--card);font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--deep);border-color:var(--deep);color:var(--on)}
+.block{border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;background:var(--card)}
+.block>p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+.pick{position:relative;display:block;padding:12px 14px 12px 42px;border:1px solid var(--control);border-radius:14px;cursor:pointer;min-height:52px}
+.pick input{position:absolute;left:14px;top:16px;width:18px;height:18px;margin:0;accent-color:var(--main)}
+.pick b{display:block;font-weight:700;line-height:1.3}
+.pick span{display:block;font-size:13px;color:var(--muted);line-height:1.4}
+.pick:has(input:checked){border-color:var(--deep);background:var(--tile)}
+.pick:has(input:focus-visible){outline:3px solid var(--main);outline-offset:2px}
+.pick input:focus-visible{outline:none}
+.pick:hover{border-color:var(--deep)}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.seg .pick{padding:9px 16px 9px 40px;min-height:44px}
+.seg .pick input{top:13px}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600;color:var(--deep);min-height:44px;display:flex;align-items:center;gap:8px}
+summary::before{content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg)}
+details[open]>summary::before{transform:rotate(45deg)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 14px;margin:4px 0 14px}
+.check{display:flex;gap:10px;padding:8px 0;min-height:44px;cursor:pointer;line-height:1.35}
+.check input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--main)}
+.check small{display:block;color:var(--muted);font-size:13px}
+.side{position:sticky;top:14px}
+.field{margin-bottom:14px}
+.field label,.field .lab{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.field small{color:var(--muted);font-weight:400}
+.field input,.field select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--control);border-radius:12px;background:var(--field)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.folder{font-size:14px;overflow-wrap:anywhere;color:var(--muted);margin-bottom:6px}
+.go{width:100%;min-height:56px;border:0;border-radius:999px;background:var(--deep);color:var(--on);font-weight:700;font-size:17px;cursor:pointer}
+.go:hover{filter:brightness(1.08)}.go:active{transform:translateY(1px)}.go:disabled{opacity:.65;cursor:default}
+.soft{min-height:44px;padding:8px 16px;border:1px solid var(--control);border-radius:999px;background:var(--chip);font-weight:600;cursor:pointer}
+.plan{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.msg{border-radius:14px;padding:12px 14px;margin-bottom:14px;background:var(--bad-soft);color:var(--bad);font-weight:600}
+.done{grid-column:1/-1;border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--ok-soft)}
+.done h2{color:var(--ok)}
+.files{list-style:none;margin:10px 0;padding:0;max-height:300px;overflow:auto}
+.files li{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.files span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.files small{display:block;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:14px 24px;text-align:center;font-size:14px;color:var(--muted)}
+.link{background:none;border:0;padding:4px 2px;min-height:32px;color:var(--deep);text-decoration:underline;cursor:pointer}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:14px 16px}.side{position:static}.top,footer{padding-left:16px;padding-right:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="app-shell">
-<header class="topbar">
-  <span>RecordForge</span>
-  <span style="font-size:11px;background:#FFFBEB;border-radius:999px;border:1px solid #FCD34D;padding:2px 8px">&#9888; Test Data Only</span>
-</header>
+<header class="top"><h1>RecordForge</h1><span class="note">Test spreadsheets and documents. Every name and number is made up.</span></header>
 
-<main class="main-content">
-  <div class="step-indicator">
-    <div class="step-item active"><div class="step-circle">1</div><div>Mode &amp; Type</div></div>
-    <div class="step-item"><div class="step-circle">2</div><div>Settings</div></div>
-    <div class="step-item"><div class="step-circle">3</div><div>Generate</div></div>
+<main class="wrap">
+  <div class="tabs" role="tablist" aria-label="What to make">
+    <button class="tab" role="tab" id="tab-messy" aria-controls="work" data-mode="messy">Messy spreadsheets</button>
+    <button class="tab" role="tab" id="tab-documents" aria-controls="work" data-mode="documents">Documents</button>
+    <button class="tab" role="tab" id="tab-data" aria-controls="work" data-mode="data">Clean data</button>
+    <button class="tab" role="tab" id="tab-both" aria-controls="work" data-mode="both">Documents and data</button>
   </div>
 
-  <div class="wizard-card">
-    <!-- STEP 1 -->
-    <div class="step-panel active" id="step1">
-      <div class="wizard-header">
-        <div style="font-size:11px;font-weight:600;text-transform:uppercase;color:#0E7490;margin-bottom:4px">Step 1 of 3</div>
-        <h1 style="margin:0 0 6px;font-size:22px">What do you want to generate?</h1>
-        <p style="font-size:13px;color:#52525B;margin:0">Choose your mode and types. All org / party info will be random and fictional.</p>
-      </div>
-      <div class="wizard-body">
-        <div class="mode-grid">
-          <div class="mode-card" data-mode="documents" onclick="selectMode('documents')">
-            <div style="font-size:20px;margin-bottom:4px">&#128196;</div>
-            <div>Documents</div>
-            <div style="font-size:11px;color:#52525B">PDF, Word, HTML</div>
-          </div>
-          <div class="mode-card selected" data-mode="data" onclick="selectMode('data')">
-            <div style="font-size:20px;margin-bottom:4px">&#128202;</div>
-            <div>Data Files</div>
-            <div style="font-size:11px;color:#52525B">Excel, CSV, JSON, JSONL</div>
-          </div>
-          <div class="mode-card" data-mode="both" onclick="selectMode('both')">
-            <div style="font-size:20px;margin-bottom:4px">&#10024;</div>
-            <div>Both</div>
-            <div style="font-size:11px;color:#52525B">Docs + data sets</div>
-          </div>
-        </div>
+  <section class="done" id="done" tabindex="-1" aria-live="polite" hidden></section>
 
-        <div id="docTypePanel" style="display:none">
-          <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#71717A;margin:12px 0 8px">Document types</h3>
-          <div class="type-grid">
-            <label class="type-card selected" id="tc-invoice"><input type="checkbox" value="invoice" checked onchange="updateTypeCard('tc-invoice',this)"><div><div>&#129534; Invoice</div><div style="color:#52525B;font-size:11px">Vendor billing, line items, totals</div></div></label>
-            <label class="type-card" id="tc-purchase_order"><input type="checkbox" value="purchase_order" onchange="updateTypeCard('tc-purchase_order',this)"><div><div>&#128230; Purchase Order</div><div style="color:#52525B;font-size:11px">Buyer-side order with items</div></div></label>
-            <label class="type-card" id="tc-intake_form"><input type="checkbox" value="intake_form" onchange="updateTypeCard('tc-intake_form',this)"><div><div>&#128203; Intake Form</div><div style="color:#52525B;font-size:11px">Registration, application, enrollment</div></div></label>
-            <label class="type-card" id="tc-sop"><input type="checkbox" value="sop" onchange="updateTypeCard('tc-sop',this)"><div><div>&#128221; SOP</div><div style="color:#52525B;font-size:11px">Step-by-step procedure document</div></div></label>
-            <label class="type-card" id="tc-contract"><input type="checkbox" value="contract" onchange="updateTypeCard('tc-contract',this)"><div><div>&#128196; Contract</div><div style="color:#52525B;font-size:11px">MSA, PSA, BAA, DUA, SLA</div></div></label>
-            <label class="type-card" id="tc-offer_letter"><input type="checkbox" value="offer_letter" onchange="updateTypeCard('tc-offer_letter',this)"><div><div>&#128188; Offer Letter</div><div style="color:#52525B;font-size:11px">HR employment offer</div></div></label>
-          </div>
-        </div>
-
-        <div id="dataTypePanel">
-          <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#71717A;margin:12px 0 8px">Data types</h3>
-          <div class="type-grid">
-            <label class="type-card selected" id="tc-customers"><input type="checkbox" value="customers" checked onchange="updateTypeCard('tc-customers',this)"><div><div>&#128101; Customer Records</div><div style="color:#52525B;font-size:11px">Tabular dataset</div></div></label>
-            <label class="type-card" id="tc-vendors"><input type="checkbox" value="vendors" onchange="updateTypeCard('tc-vendors',this)"><div><div>&#127970; Vendor Master</div><div style="color:#52525B;font-size:11px">Tabular dataset</div></div></label>
-            <label class="type-card" id="tc-transactions"><input type="checkbox" value="transactions" onchange="updateTypeCard('tc-transactions',this)"><div><div>&#128181; Transactions</div><div style="color:#52525B;font-size:11px">Tabular dataset</div></div></label>
-            <label class="type-card" id="tc-employees"><input type="checkbox" value="employees" onchange="updateTypeCard('tc-employees',this)"><div><div>&#128100; Employee Records</div><div style="color:#52525B;font-size:11px">Tabular dataset</div></div></label>
-            <label class="type-card" id="tc-messy"><input type="checkbox" value="messy" onchange="updateTypeCard('tc-messy',this)"><div><div>&#129302; Messy Data</div><div style="color:#52525B;font-size:11px">Nulls, dupes, bad formatting &#8212; for cleanup drills</div></div></label>
-            <label class="type-card" id="tc-inventory"><input type="checkbox" value="inventory" onchange="updateTypeCard('tc-inventory',this)"><div><div>&#128230; Inventory</div><div style="color:#52525B;font-size:11px">Tabular dataset</div></div></label>
-            <label class="type-card" id="tc-payments"><input type="checkbox" value="payments" onchange="updateTypeCard('tc-payments',this)"><div><div>&#128179; Payments</div><div style="color:#52525B;font-size:11px">Checksum-valid fake cards, IBANs, routing #s</div></div></label>
-            <label class="type-card" id="tc-edge_cases"><input type="checkbox" value="edge_cases" onchange="updateTypeCard('tc-edge_cases',this)"><div><div>&#9888; Edge Cases</div><div style="color:#52525B;font-size:11px">Adversarial corpus &#8212; boundaries, unicode, injection</div></div></label>
-          </div>
-          <p style="font-size:11px;color:#0E7490;margin-top:10px">Pick the data format (Excel, CSV, JSON, or JSONL) and rows per file in Step 2.</p>
-        </div>
-      </div>
-      <div class="wizard-footer">
-        <span style="font-size:11px;color:#71717A">Select at least one type</span>
-        <button class="btn btn-primary" onclick="goToStep(2)">Next: Settings</button>
-      </div>
+  <div id="work" role="tabpanel" aria-labelledby="tab-messy">
+    <div data-for="messy">
+      <section class="block"><h2>Which list?</h2><div class="cards" id="lists" role="radiogroup" aria-label="Which list"></div></section>
+      <section class="block"><h2>How did it get messy?</h2><div class="cards" id="styles" role="radiogroup" aria-label="How it got messy"></div>
+        <h3 style="margin-top:16px">How bad is it?</h3><div class="seg" id="levels" role="radiogroup" aria-label="How bad"></div>
+        <details id="own"><summary>Choose the problems yourself</summary>
+          <p class="plan" id="ownNote"></p>
+          <div id="problems"></div>
+          <button class="soft" type="button" id="resetProblems">Use the usual mix again</button>
+        </details>
+      </section>
     </div>
-
-    <!-- STEP 2 -->
-    <div class="step-panel" id="step2">
-      <div class="wizard-header">
-        <div style="font-size:11px;font-weight:600;text-transform:uppercase;color:#0E7490;margin-bottom:4px">Step 2 of 3</div>
-        <h2 style="margin:0 0 6px;font-size:20px">Output settings</h2>
-        <p style="font-size:13px;color:#52525B;margin:0">Set quantity, formats, rows per data file, and output folder.</p>
-      </div>
-      <div class="wizard-body">
-        <div class="field">
-          <label>How many of each type?</label>
-          <div class="qty-row">
-            <button class="qty-btn" onclick="adjustQty(-1)">&#8722;</button>
-            <span id="qtyVal">1</span>
-            <button class="qty-btn" onclick="adjustQty(1)">+</button>
-            <span style="font-size:11px;color:#52525B;margin-left:4px">per selected type</span>
-          </div>
-        </div>
-        <div class="field">
-          <label>Seed <span style="font-weight:400;color:#71717A">&#8212; optional, for reproducible output</span></label>
-          <input type="number" id="seedInput" placeholder="random"
-                 style="width:160px;padding:6px 8px;border:1px solid #E4E7EA;border-radius:8px;font-size:13px">
-        </div>
-        <div class="field" id="docFormatField" style="display:none">
-          <label>Document format</label>
-          <div class="select-wrap">
-            <select id="exportFormat">
-              <option value="" selected>Choose one&#8230;</option>
-              <option value="pdf">PDF</option>
-              <option value="docx">Word .docx</option>
-              <option value="html">HTML</option>
-            </select>
-          </div>
-        </div>
-        <div class="field" id="dataSettingsField">
-          <label>Data format &amp; size</label>
-          <div class="select-wrap">
-            <select id="dataFormat">
-              <option value="xlsx" selected>Excel .xlsx</option>
-              <option value="csv">CSV</option>
-              <option value="json">JSON</option>
-              <option value="jsonl">JSONL / NDJSON</option>
-            </select>
-          </div>
-          <div class="qty-row" style="margin-top:10px">
-            <label style="margin:0 8px 0 0;font-size:12px">Rows per file</label>
-            <input type="number" id="rowsPerFile" value="50" min="1" max="100000"
-                   style="width:96px;padding:6px 8px;border:1px solid #E4E7EA;border-radius:8px;font-size:13px">
-          </div>
-          <div style="margin-top:14px;border-top:1px solid #E4E7EA;padding-top:12px">
-            <label>Induce errors <span style="font-weight:400;color:#71717A">&#8212; optional; pick which to inject</span></label>
-            <div class="qty-row" style="margin:8px 0 10px">
-              <label style="margin:0 8px 0 0;font-size:12px">Intensity</label>
-              <div class="select-wrap" style="width:150px">
-                <select id="dirtyIntensity">
-                  <option value="0.05">Light (5%)</option>
-                  <option value="0.15" selected>Medium (15%)</option>
-                  <option value="0.30">Heavy (30%)</option>
-                </select>
-              </div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:12px">
-              <label><input type="checkbox" class="dirty-opt" value="nulls"> Missing values (nulls)</label>
-              <label><input type="checkbox" class="dirty-opt" value="blanks"> Empty strings</label>
-              <label><input type="checkbox" class="dirty-opt" value="whitespace"> Stray whitespace</label>
-              <label><input type="checkbox" class="dirty-opt" value="case_drift"> Inconsistent casing</label>
-              <label><input type="checkbox" class="dirty-opt" value="format_drift"> Format drift</label>
-              <label><input type="checkbox" class="dirty-opt" value="outliers"> Outliers</label>
-              <label><input type="checkbox" class="dirty-opt" value="encoding"> Encoding corruption</label>
-              <label><input type="checkbox" class="dirty-opt" value="duplicates"> Duplicate rows</label>
-            </div>
-          </div>
-        </div>
-        <div class="field">
-          <label>Output folder</label>
-          <div class="folder-row">
-            <span>&#128193;</span>
-            <span class="folder-path" id="folderPath">~/Documents/recordforge</span>
-            <button class="btn" style="font-size:11px;padding:4px 10px" onclick="chooseFolder()">Change&#8230;</button>
-          </div>
-        </div>
-      </div>
-      <div class="wizard-footer">
-        <button class="btn btn-ghost" onclick="goToStep(1)">Back</button>
-        <button class="btn btn-primary" onclick="goToStep(3)">Review &amp; Generate</button>
-      </div>
-    </div>
-
-    <!-- STEP 3 -->
-    <div class="step-panel" id="step3">
-      <div class="wizard-header">
-        <div style="font-size:11px;font-weight:600;text-transform:uppercase;color:#0E7490;margin-bottom:4px">Step 3 of 3</div>
-        <h2 style="margin:0 0 6px;font-size:20px">Review &amp; generate</h2>
-        <p style="font-size:13px;color:#52525B;margin:0">Review your selections then hit generate.</p>
-      </div>
-      <div class="wizard-body">
-        <div id="reviewSection"></div>
-      </div>
-      <div class="output-log" id="outputLog"></div>
-      <div class="wizard-footer">
-        <button class="btn btn-ghost" id="backBtn3" onclick="goToStep(2)">Back</button>
-        <button class="btn btn-success" id="generateBtn" onclick="generate()">Generate Test Files</button>
-      </div>
-    </div>
+    <section class="block" data-for="documents both"><h2>Which documents?</h2><div class="cards" id="docTypes"></div></section>
+    <section class="block" data-for="data both"><h2>Which data?</h2><div class="cards" id="dataTypes"></div>
+      <details><summary>Add simple errors</summary>
+        <p class="plan">These land at random, cell by cell. For files that look like real ones, use Messy spreadsheets.</p>
+        <div class="field" style="max-width:220px"><label for="dirtyLevel">How many</label><select id="dirtyLevel"><option value="0.05">Light (5%)</option><option value="0.15" selected>Medium (15%)</option><option value="0.30">Heavy (30%)</option></select></div>
+        <div class="checks" id="dirty"></div>
+      </details>
+    </section>
   </div>
+
+  <aside class="side block" aria-label="Settings">
+    <div class="field" data-for="documents both"><label for="docFormat">Document format</label><select id="docFormat"><option value="pdf">PDF</option><option value="docx">Word (.docx)</option><option value="html">HTML</option></select></div>
+    <div class="field" data-for="messy"><label for="messyFormat">Spreadsheet format</label><select id="messyFormat"><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option></select></div>
+    <div class="field" data-for="data both"><label for="dataFormat">Data format</label><select id="dataFormat"><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option><option value="json">JSON</option><option value="jsonl">JSONL</option></select></div>
+    <div class="two">
+      <div class="field"><label for="qty" id="qtyLabel">How many</label><input type="number" id="qty" value="1" min="1" max="20"></div>
+      <div class="field" data-for="messy data both"><label for="rows">Rows in each</label><input type="number" id="rows" value="120" min="1" max="100000"></div>
+    </div>
+    <div class="field" id="docsField" data-for="messy"><label for="docs">Matching documents</label><div class="two"><input type="number" id="docs" value="0" min="0" max="100" aria-describedby="docsHelp"><select id="docsFormat" aria-label="Format of matching documents"><option value="pdf">PDF</option><option value="docx">Word</option><option value="html">HTML</option></select></div><small id="docsHelp">Invoices, quotes, letters and forms for people on the list.</small></div>
+    <div class="field"><label for="seed">Repeat number <small>(optional)</small></label><input type="number" id="seed" aria-describedby="seedHelp"><small id="seedHelp">Use the same number to get the same content again.</small></div>
+    <div class="field"><span class="lab">Save in</span><div class="folder" id="folder">~/Documents/recordforge</div><button class="soft" type="button" id="change">Change folder</button></div>
+    <p class="plan" id="plan" aria-live="polite"></p>
+    <div class="msg" id="msg" role="alert" hidden></div>
+    <button class="go" type="button" id="go">Make files</button>
+  </aside>
 </main>
 
-<footer class="app-footer">
-  All output is fictional and for testing / demo use only.<br>
-  <span id="appVersion">RecordForge</span> &middot;
-  <button type="button" class="link-btn" onclick="checkForUpdates()">Check for Updates</button>
-  <span id="updateStatus" style="color:#52525B"></span>
-</footer>
-</div>
+<footer>Made-up data for testing, demos and training. <span id="version">RecordForge</span> · <button class="link" type="button" id="update">Check for updates</button> <span id="updateStatus" role="status"></span></footer>
 
 <script>
-let currentStep = 1;
-let qty = 1;
-let selectedMode = 'data';
-const DOC_TYPES = ['invoice','purchase_order','intake_form','sop','contract','offer_letter'];
-const DATA_TYPES = ['customers','vendors','transactions','employees','inventory','payments','messy','edge_cases'];
+const DOCS=[["invoice","Invoice","Line items and totals"],["purchase_order","Purchase order","A buyer's order with items"],["intake_form","Intake form","A request with contact details"],["sop","Procedure (SOP)","Step-by-step instructions"],["contract","Contract","A services agreement"],["offer_letter","Offer letter","A job offer"]];
+const DATA=[["customers","Customers","Name, company, email, phone"],["vendors","Vendors","Name, contact, phone, status"],["transactions","Transactions","Account, amount, date"],["employees","Employees","Name, department, title"],["inventory","Inventory","Item, quantity, warehouse"],["payments","Payments","Cards and bank numbers that pass format checks"],["messy","Quick mess","Five columns of blanks and bad formats"],["edge_cases","Edge cases","Odd values that break software"]];
+const DIRTY=[["nulls","Missing values"],["blanks","Empty text"],["whitespace","Stray spaces"],["case_drift","Mixed upper and lower case"],["format_drift","Numbers typed as text"],["outliers","Extreme numbers"],["encoding","Garbled characters"],["duplicates","Duplicate rows"]];
+const LEVEL_NAMES={light:"A little",typical:"Typical",heavy:"Very"}, GROUPS={cell:"In the cells",row:"In the rows",layout:"Around the data"};
+const LEVEL_SCALE={light:.4,typical:1,heavy:2};
+const $=id=>document.getElementById(id), api=()=>window.pywebview&&window.pywebview.api;
+let mode="messy", catalog=null, own=null;
 
-function selectMode(mode){
-  selectedMode = mode;
-  document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('selected', c.dataset.mode === mode));
-  const showDocs = mode === 'documents' || mode === 'both';
-  const showData = mode === 'data' || mode === 'both';
-  document.getElementById('docTypePanel').style.display = showDocs ? '' : 'none';
-  document.getElementById('dataTypePanel').style.display = showData ? '' : 'none';
-  document.getElementById('docFormatField').style.display = showDocs ? '' : 'none';
-  document.getElementById('dataSettingsField').style.display = showData ? '' : 'none';
+function pick(type,name,key,title,text,on){
+  const l=document.createElement("label");l.className="pick";
+  const i=document.createElement("input");i.type=type;i.name=name;i.value=key;i.checked=!!on;
+  const b=document.createElement("b");b.textContent=title;l.append(i,b);
+  if(text){const s=document.createElement("span");s.textContent=text;l.append(s)}
+  return l;
 }
-function updateTypeCard(id, cb){ document.getElementById(id).classList.toggle('selected', cb.checked); }
-function adjustQty(delta){ qty = Math.max(1, Math.min(20, qty + delta)); document.getElementById('qtyVal').textContent = qty; }
+function check(name,key,title,text){
+  const l=document.createElement("label");l.className="check";
+  const i=document.createElement("input");i.type="checkbox";i.name=name;i.value=key;
+  const s=document.createElement("span");s.textContent=title;
+  if(text){const e=document.createElement("small");e.textContent=text;s.append(e)}
+  l.append(i,s);return l;
+}
+const chosen=name=>[...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i=>i.value);
 
-function goToStep(n){
-  document.getElementById('step'+currentStep).classList.remove('active');
-  document.querySelectorAll('.step-item').forEach((el,i)=>{
-    const step = i+1;
-    el.classList.toggle('active', step === n);
-    const circle = el.querySelector('.step-circle');
-    circle.textContent = step;
+function drawCatalog(){
+  $("lists").replaceChildren(...catalog.lists.map((x,i)=>pick("radio","list",x.key,x.title,x.text,i===0)));
+  $("styles").replaceChildren(...catalog.styles.map((x,i)=>pick("radio","style",x.key,x.label,x.summary,i===0)));
+  $("levels").replaceChildren(...catalog.levels.map(k=>pick("radio","level",k,LEVEL_NAMES[k]||k,"",k==="typical")));
+  $("problems").replaceChildren(...Object.keys(GROUPS).flatMap(g=>{
+    const h=document.createElement("h3");h.textContent=GROUPS[g];
+    const d=document.createElement("div");d.className="checks";
+    d.append(...catalog.problems.filter(p=>p.group===g).map(p=>check("problem",p.key,p.label,p.example)));
+    return [h,d];
+  }));
+  usualMix();
+}
+function usualMix(){
+  own=null;
+  const style=catalog.styles.find(s=>s.key===chosen("style")[0]);
+  document.querySelectorAll('input[name="problem"]').forEach(i=>{i.checked=style.problems.includes(i.value)});
+  plan();
+}
+function ownRates(){
+  const scale=LEVEL_SCALE[chosen("level")[0]]||1, rates={};
+  chosen("problem").forEach(k=>{const p=catalog.problems.find(x=>x.key===k);rates[k]=p.group==="layout"?1:Math.min(p.rate*scale,.8)});
+  return rates;
+}
+function setMode(m){
+  mode=m;
+  document.querySelectorAll(".tab").forEach(t=>{const on=t.dataset.mode===m;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1});
+  document.querySelectorAll("[data-for]").forEach(e=>{e.hidden=!e.dataset.for.split(" ").includes(m)});
+  $("work").setAttribute("aria-labelledby","tab-"+m);
+  $("qtyLabel").textContent=m==="messy"?"How many":"How many of each";
+  $("msg").hidden=true;plan();
+}
+function types(){
+  const d=mode==="documents"||mode==="both"?chosen("doc"):[], t=mode==="data"||mode==="both"?chosen("data"):[];
+  return [...d,...t];
+}
+const num=(id,low,high)=>Math.max(low,Math.min(high,parseInt($(id).value,10)||low));
+function plan(){
+  const q=num("qty",1,20);
+  if(mode==="messy"){
+    if(!catalog)return;
+    $("ownNote").textContent=own?"Your own mix. The style above still sets whether teams have their own habits.":"Ticked now: the usual mix for the style above.";
+    const list=catalog.lists.find(x=>x.key===chosen("list")[0]), docs=list.has_documents?num("docs",0,100):0, isSet=list.key==="crm";
+    $("docsField").hidden=!list.has_documents;
+    $("plan").textContent=isSet?`Makes ${q===1?"three linked messy files":q+" sets of three linked messy files"}. Each file has an answer key, a clean copy, and rules for Spreadsheet Cleaner.${docs?` ${docs} matching documents too.`:""}`:`Makes ${q===1?"a messy file with":q+" messy files, each with"} an answer key, a clean copy, and rules for Spreadsheet Cleaner.${docs?` ${docs} matching documents too.`:""}`;
+  }else{
+    const n=types().length*q;$("plan").textContent=n?`Makes ${n} ${n===1?"file":"files"}.`:"";
+  }
+}
+function fail(text){$("msg").textContent=text;$("msg").hidden=false}
+
+function make(){
+  $("msg").hidden=true;
+  if(mode!=="messy"&&!types().length){fail("Pick at least one kind of file.");return}
+  if(mode==="messy"&&own&&!chosen("problem").length){fail("Pick at least one problem, or use the usual mix.");return}
+  const seed=$("seed").value.trim(), dirty={};
+  chosen("dirty").forEach(k=>{dirty[k]=parseFloat($("dirtyLevel").value)});
+  const payload={mode,docTypes:types(),quantity:num("qty",1,20),outputFolder:$("folder").textContent,format:$("docFormat").value,dataFormat:$("dataFormat").value,rows:num("rows",1,100000),dirty,seed:seed===""?null:parseInt(seed,10)};
+  if(mode==="messy")payload.messy={list:chosen("list")[0],style:chosen("style")[0],level:chosen("level")[0],problems:own?ownRates():null,documents:catalog.lists.find(x=>x.key===chosen("list")[0]).has_documents?num("docs",0,100):0,documentFormat:$("docsFormat").value,format:$("messyFormat").value,rows:payload.rows};
+  if(!api()){fail("Open this in the RecordForge app to make files.");return}
+  const go=$("go");go.disabled=true;go.textContent="Making files…";
+  api().generate(payload).then(show).catch(e=>fail("That didn't work: "+e)).finally(()=>{go.disabled=false;go.textContent="Make files"});
+}
+const KINDS=[["_messy.","The messy list"],["_answer_key.","What is wrong, row by row"],["_clean.","The same list, correct"],["_rules.","Rules for Spreadsheet Cleaner"],["_document_index.","Which record each document belongs to"]];
+function show(r){
+  if(!r||!r.success){fail("That didn't work: "+((r&&r.error)||"unknown error"));return}
+  const h=document.createElement("h2");h.textContent=`${r.files.length} ${r.files.length===1?"file":"files"} ready`;
+  const ul=document.createElement("ul");ul.className="files";
+  r.files.forEach(f=>{
+    const li=document.createElement("li"),s=document.createElement("span"),b=document.createElement("button");
+    const name=String(f).split(/[\\/]/).pop(),kind=KINDS.find(k=>name.includes(k[0]));
+    s.textContent=name;if(kind){const m=document.createElement("small");m.textContent=kind[1];s.append(m)}
+    b.type="button";b.className="soft";b.textContent="Open";b.setAttribute("aria-label","Open "+name);b.onclick=()=>api().open_path(f);
+    li.append(s,b);ul.append(li);
   });
-  currentStep = n;
-  document.getElementById('step'+currentStep).classList.add('active');
-  if(n===3) buildReview();
+  const all=document.createElement("button");all.type="button";all.className="soft";all.textContent="Open the folder";all.onclick=()=>api().open_folder(r.folder);
+  $("done").replaceChildren(h,ul,all);$("done").hidden=false;$("done").focus();$("done").scrollIntoView({block:"start"});
 }
-
-function chooseFolder(){
-  if(window.pywebview && window.pywebview.api && window.pywebview.api.choose_folder){
-    window.pywebview.api.choose_folder().then(f => { if(f) document.getElementById('folderPath').textContent = f; });
-  }else{
-    const m = prompt('Output folder:', document.getElementById('folderPath').textContent);
-    if(m) document.getElementById('folderPath').textContent = m;
-  }
-}
-
-function getSelectedTypes(){
-  const all = Array.from(document.querySelectorAll('.type-card input[type=checkbox]:checked')).map(cb=>cb.value);
-  // Only count types that belong to the current mode, so the review and file
-  // counts match what actually gets generated (the backend filters by mode too).
-  if(selectedMode === 'data') return all.filter(t=>DATA_TYPES.includes(t));
-  if(selectedMode === 'documents') return all.filter(t=>DOC_TYPES.includes(t));
-  return all;
-}
-
-function getDirtyConfig(){
-  const intensity = parseFloat(document.getElementById('dirtyIntensity').value) || 0.15;
-  const dirty = {};
-  document.querySelectorAll('.dirty-opt:checked').forEach(cb => { dirty[cb.value] = intensity; });
-  return dirty;
-}
-
-function buildReview(){
-  const types = getSelectedTypes();
-  const format = document.getElementById('exportFormat').value;
-  const hasDocs = types.some(t=>DOC_TYPES.includes(t)) && (selectedMode==='documents' || selectedMode==='both');
-  const docFormat = hasDocs ? (format || 'Choose one…') : 'Not needed (data only)';
-  const hasData = types.some(t=>DATA_TYPES.includes(t)) && (selectedMode==='data' || selectedMode==='both');
-  const dataFormat = document.getElementById('dataFormat').value;
-  const rowsPerFile = document.getElementById('rowsPerFile').value || '50';
-  const dataOutput = hasData ? `${dataFormat.toUpperCase()}, ${rowsPerFile} rows/file` : 'None';
-  const dirty = getDirtyConfig();
-  const dirtyKeys = Object.keys(dirty);
-  const pct = Math.round((parseFloat(document.getElementById('dirtyIntensity').value)||0.15)*100);
-  const dirtySummary = (hasData && dirtyKeys.length) ? `${dirtyKeys.join(', ')} @ ${pct}%` : 'None (clean data)';
-  const seedVal = document.getElementById('seedInput').value.trim();
-  const rows = [
-    ['Mode', selectedMode.charAt(0).toUpperCase()+selectedMode.slice(1)],
-    ['Types', types.length ? types.join(', ') : 'None'],
-    ['Quantity', qty + ' per type'],
-    ['Seed', seedVal === '' ? 'Random' : seedVal],
-    ['Document format', docFormat],
-    ['Data output', dataOutput],
-    ['Induced errors', dirtySummary],
-    ['Org / Parties', 'Random fictional data'],
-    ['Output folder', document.getElementById('folderPath').textContent],
-    ['Total files', '~'+(types.length*qty)]
-  ];
-  const html = rows.map(([k,v])=>`<div style="padding:8px 10px;border-bottom:1px solid #E4E7EA"><div style="font-size:11px;color:#71717A">${k}</div><div style="font-size:13px;font-weight:500">${v}</div></div>`).join('');
-  document.getElementById('reviewSection').innerHTML = `<div style="border-radius:10px;border:1px solid #E4E7EA;overflow:hidden"><div style="background:#F5F7F8;font-size:11px;font-weight:600;padding:8px 10px;text-transform:uppercase;letter-spacing:.08em;color:#52525B">Summary</div>${html}</div>`;
-  document.getElementById('outputLog').classList.remove('visible');
-  const btn = document.getElementById('generateBtn');
-  btn.disabled = false;
-  btn.textContent = 'Generate Test Files';
-}
-
-function generate(){
-  const types = getSelectedTypes();
-  if(!types.length){ alert('Select at least one type.'); return; }
-  const format = document.getElementById('exportFormat').value;
-  const wantsDocs = types.some(t=>DOC_TYPES.includes(t)) && (selectedMode==='documents' || selectedMode==='both');
-  if(wantsDocs && !format){
-    alert('Choose a document format for document generation.');
-    return;
-  }
-  const btn = document.getElementById('generateBtn');
-  btn.disabled = true;
-  btn.textContent = 'Generating…';
-  document.getElementById('backBtn3').style.display = 'none';
-
-  const payload = {
-    buyerName: '',
-    vendorName: '',
-    contractType: 'MSA',
-    docTypes: types,
-    quantity: qty,
-    outputFolder: document.getElementById('folderPath').textContent,
-    format: format,
-    dataFormat: document.getElementById('dataFormat').value,
-    rows: parseInt(document.getElementById('rowsPerFile').value, 10) || 50,
-    dirty: getDirtyConfig(),
-    seed: document.getElementById('seedInput').value.trim() === '' ? null : parseInt(document.getElementById('seedInput').value, 10),
-    mode: selectedMode
-  };
-
-  if(window.pywebview && window.pywebview.api && window.pywebview.api.generate){
-    window.pywebview.api.generate(payload).then(showResults).catch(err=>{
-      alert('Generation failed: '+err);
-      resetGenerateState();
-    });
-  }else{
-    setTimeout(()=>showResults({success:true, files:['sample-output.pdf'], folder:payload.outputFolder}),500);
-  }
-}
-
-function resetGenerateState(){
-  const btn = document.getElementById('generateBtn');
-  btn.disabled = false;
-  btn.textContent = 'Generate Test Files';
-  document.getElementById('backBtn3').style.display = '';
-}
-
-function showResults(res){
-  if(!res || res.success===false){
-    alert('Generation failed: '+((res && res.error) ? res.error : 'Unknown error'));
-    resetGenerateState();
-    return;
-  }
-  const log = document.getElementById('outputLog');
-  log.innerHTML = '';
-  (res.files || []).forEach(f=>{
-    const name = String(f).split(/[\\/]/).pop();
-    log.innerHTML += `<div class="output-file">&#9989; ${name}<button class="output-open-btn" onclick="openPath('${String(f).replace(/\\/g,'\\\\')}')">Open</button></div>`;
-  });
-  if(res.folder){
-    log.innerHTML += `<button class="btn btn-ghost" style="margin-top:6px;font-size:11px" onclick="openPath('${String(res.folder).replace(/\\/g,'\\\\')}')">&#128193; Open Output Folder</button>`;
-  }
-  log.classList.add('visible');
-  const btn = document.getElementById('generateBtn');
-  btn.disabled = false;
-  btn.textContent = 'Done — Generate More?';
-  document.getElementById('backBtn3').style.display = '';
-}
-
-function openPath(path){
-  if(window.pywebview && window.pywebview.api && window.pywebview.api.open_path){
-    window.pywebview.api.open_path(path);
-  }else if(window.pywebview && window.pywebview.api && window.pywebview.api.open_folder){
-    window.pywebview.api.open_folder(path);
-  }
-}
-
-function openReleases(url){
-  if(window.pywebview && window.pywebview.api && window.pywebview.api.open_releases){
-    window.pywebview.api.open_releases();
-  }else{
-    window.open(url || 'https://github.com/michaelnocito/recordforge/releases/latest','_blank');
-  }
-}
-
-function makeLink(status, label, url){
-  var a = document.createElement('button');
-  a.type = 'button'; a.className = 'link-btn'; a.textContent = label;
-  a.onclick = function(){ openReleases(url); };
-  status.appendChild(a);
-}
-
-function checkForUpdates(){
-  var status = document.getElementById('updateStatus');
-  // No bridge (opened in a plain browser): just open the Releases page.
-  if(!(window.pywebview && window.pywebview.api && window.pywebview.api.check_update)){
-    openReleases();
-    return;
-  }
-  if(status){ status.textContent = ' Checking…'; }
-  window.pywebview.api.check_update().then(function(r){
-    if(!status) return;
-    status.textContent = ' ';
-    if(r.status === 'available'){
-      status.appendChild(document.createTextNode('v' + r.latest + ' available — '));
-      makeLink(status, 'Get it', r.url);
-    }else if(r.status === 'latest'){
-      status.textContent = " You're on the latest (v" + r.current + ')';
-    }else{
-      status.appendChild(document.createTextNode((r.message || "Couldn't check for updates.") + ' '));
-      makeLink(status, 'Open Releases', r.url);
-    }
+function update(){
+  const s=$("updateStatus");
+  if(!api()){window.open("https://github.com/michaelnocito/recordforge/releases/latest","_blank");return}
+  s.textContent="Checking…";
+  api().check_update().then(r=>{
+    s.textContent=r.status==="latest"?`You have the current version (${r.current}).`:r.status==="available"?`Version ${r.latest} is out. `:(r.message||"Couldn't check.")+" ";
+    if(r.status!=="latest"){const b=document.createElement("button");b.type="button";b.className="link";b.textContent="Open the download page";b.onclick=()=>api().open_releases();s.append(b)}
   });
 }
 
-window.addEventListener('pywebviewready', function(){
-  if(window.pywebview && window.pywebview.api && window.pywebview.api.app_version){
-    window.pywebview.api.app_version().then(function(v){
-      document.getElementById('appVersion').textContent = 'RecordForge v' + v;
-    });
-  }
+$("docTypes").append(...DOCS.map((x,i)=>pick("checkbox","doc",...x,i===0)));
+$("dataTypes").append(...DATA.map((x,i)=>pick("checkbox","data",...x,i===0)));
+$("dirty").append(...DIRTY.map(x=>check("dirty",...x)));
+const tabs=[...document.querySelectorAll(".tab")];
+tabs.forEach((t,i)=>{t.onclick=()=>setMode(t.dataset.mode);t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=tabs[(i+d+tabs.length)%tabs.length];n.focus();n.click()}}});
+document.addEventListener("change",e=>{
+  if(e.target.name==="style"&&!own)usualMix();
+  if(e.target.name==="problem")own=true;
+  plan();
 });
+$("resetProblems").onclick=usualMix;$("go").onclick=make;$("update").onclick=update;
+$("change").onclick=()=>{if(api())api().choose_folder().then(f=>{if(f)$("folder").textContent=f})};
+function start(){
+  api().messy_catalog().then(c=>{catalog=c;drawCatalog()});
+  api().app_version().then(v=>{$("version").textContent="RecordForge "+v});
+}
+setMode("messy");
+if(api())start();else window.addEventListener("pywebviewready",start);
 </script>
 </body>
 </html>

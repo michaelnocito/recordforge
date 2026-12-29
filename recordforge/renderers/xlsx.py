@@ -1,7 +1,8 @@
 """XLSX renderer using openpyxl.
 
-Behavior preserved exactly from v1: disclaimer row, bold header row with
-green fill, auto-width columns capped at 28 chars.
+Headers sit in row 1 so other tools can read the sheet as it is. The notice
+that the data is fictional has its own tab ("About this file"). Bold header
+row with green fill and auto-width columns capped at 28 chars, as in v1.
 """
 
 import secrets
@@ -17,7 +18,7 @@ from recordforge.core.models import GeneratedDoc
 DISCLAIMER = "FICTIONAL TEST DATA ONLY - generated for testing, demo, or training use."
 
 
-def _xlsx_safe(value: object) -> object:
+def xlsx_safe(value: object) -> object:
     """Escape control characters Excel cannot store (e.g. NUL, bell).
 
     XLSX physically cannot hold these bytes, so edge-case values that contain
@@ -29,6 +30,15 @@ def _xlsx_safe(value: object) -> object:
     return value
 
 
+def add_notice_sheet(wb: Workbook, extra: str = "") -> None:
+    """Add a last tab that says the data is made up."""
+    ws = wb.create_sheet("About this file")
+    ws.append([DISCLAIMER])
+    if extra:
+        ws.append([extra])
+    ws.column_dimensions["A"].width = 90
+
+
 def render(dataset: str, rows: list[dict], output_dir: Path) -> GeneratedDoc:
     """Render dataset rows to an XLSX file."""
     stem = sanitize_filename(f"{dataset}_{secrets.token_hex(3)}")
@@ -37,7 +47,6 @@ def render(dataset: str, rows: list[dict], output_dir: Path) -> GeneratedDoc:
     wb = Workbook()
     ws = wb.active
     ws.title = dataset[:31]
-    ws.append([DISCLAIMER])
 
     headers = list(rows[0].keys()) if rows else ["note"]
     ws.append(headers)
@@ -45,12 +54,12 @@ def render(dataset: str, rows: list[dict], output_dir: Path) -> GeneratedDoc:
     fill = PatternFill(fill_type="solid", fgColor="D9EAD3")
     bold = Font(bold=True)
     for col_idx, _ in enumerate(headers, start=1):
-        cell = ws.cell(row=2, column=col_idx)
+        cell = ws.cell(row=1, column=col_idx)
         cell.font = bold
         cell.fill = fill
 
     for row in rows:
-        ws.append([_xlsx_safe(row.get(h)) for h in headers])
+        ws.append([xlsx_safe(row.get(h)) for h in headers])
 
     for col_cells in ws.columns:
         max_len = 0
@@ -60,5 +69,6 @@ def render(dataset: str, rows: list[dict], output_dir: Path) -> GeneratedDoc:
             max_len = max(max_len, len(val))
         ws.column_dimensions[col_letter].width = min(max_len + 2, 28)
 
+    add_notice_sheet(wb)
     wb.save(str(path))
     return GeneratedDoc(path=path, doc_type=dataset, format="xlsx")

@@ -5,7 +5,7 @@ from pathlib import Path
 from recordforge.core.models import GeneratedDoc
 from recordforge.core.seed import set_seed
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 
 DATA_FORMATS = ("xlsx", "csv", "json", "jsonl", "sql", "parquet")
@@ -204,6 +204,68 @@ def generate_schema(
     return [renderer(name, rows, out_dir) for name, rows in datasets.items()]
 
 
+def generate_messy(
+    list_type: str = "crm",
+    format: str = "xlsx",
+    count: int = 1,
+    output: str | Path | None = None,
+    seed: int | None = None,
+    rows: int = 120,
+    style: str = "tracker",
+    level: str = "typical",
+    problems: dict[str, float] | None = None,
+    documents: int = 0,
+    document_format: str = "pdf",
+) -> list[GeneratedDoc]:
+    """Generate realistic messy lists, each with an answer key.
+
+    ``style`` sets how the file got messy (tracker, export, combined) and
+    ``level`` how badly (light, typical, heavy). ``problems`` maps problem keys
+    to rates and replaces the style's own list. Each file comes as a set: the
+    messy list, its answer key, the clean list, and the rules the clean list
+    meets. "crm" makes three linked lists: contacts, companies and deals.
+    ``documents`` adds that many matching documents (customer lists only) with
+    an index that ties each to its record IDs. Raises ValueError for an unknown choice.
+    """
+    from recordforge.core.seed import get_rng, set_seed as _set_seed
+    from recordforge.messy import (
+        LIST_KEYS, MESSY_FORMATS, build_lists, build_options, make_table, new_stem,
+        write_documents, write_set,
+    )
+    from recordforge.messy.lists import CRM_LISTS
+    from recordforge.messy.workbook import usable_options
+
+    if list_type not in LIST_KEYS:
+        raise ValueError(f"Unknown list '{list_type}'. Use {', '.join(LIST_KEYS)}.")
+    if format not in MESSY_FORMATS:
+        raise ValueError(f"Format '{format}' is not valid here. Use {', '.join(MESSY_FORMATS)}.")
+    if documents and list_type not in CRM_LISTS:
+        raise ValueError(f"Matching documents need one of these lists: {', '.join(CRM_LISTS)}.")
+    if document_format not in DOCUMENT_FORMATS:
+        raise ValueError(f"Document format '{document_format}' is not valid. Use pdf, docx, or html.")
+    options = usable_options(build_options(style, level, problems), format)
+
+    if seed is not None:
+        _set_seed(seed)
+    rng = get_rng()
+    out_dir = Path(output) if output else Path.home() / "Documents" / "recordforge"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    results: list[GeneratedDoc] = []
+    for _ in range(max(1, min(count, 100))):
+        sheets, crm = build_lists(list_type, rng, max(1, min(rows, 100_000)))
+        stem = new_stem(list_type)
+        # Deals point at companies, so their rules check against that clean list.
+        links = {"company_id": {"file": f"{stem}_companies_clean.csv", "column": "company_id"}}
+        for sheet in sheets:
+            name = stem if len(sheets) == 1 else f"{stem}_{sheet.key}"
+            results += write_set(make_table(sheet, options, rng, style), format, out_dir, name,
+                                 links if sheet.key == "deals" and len(sheets) > 1 else None)
+        if documents and crm:
+            results += write_documents(crm, min(documents, 200), document_format, out_dir, stem, rng)
+    return results
+
+
 def list_types() -> dict[str, list[str]]:
     """Return all available type keys grouped by category."""
     from recordforge.generators.data import DATA_REGISTRY
@@ -217,6 +279,7 @@ def list_types() -> dict[str, list[str]]:
 
 __all__ = [
     "generate",
+    "generate_messy",
     "generate_related",
     "generate_schema",
     "list_types",

@@ -32,9 +32,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RecordForge — Generate Realistic Test Files in Seconds</title>
 <link rel="canonical" href="https://michaelnocito.github.io/recordforge/">
-  <meta name="description" content="A Windows app and Python package that generates fictional PDFs, Word docs, HTML files, and Excel datasets for QA, demos, and ETL testing. No real data. No leaks." />
+  <meta name="description" content="Make realistic messy spreadsheets with an answer key, plus matching invoices, quotes and letters. Every name and number is made up." />
   <meta property="og:title" content="RecordForge — Realistic Test Files, Zero Real Data" />
-  <meta property="og:description" content="Generate fictional invoices, contracts, spreadsheets, and more in seconds. Windows app + Python package." />
+  <meta property="og:description" content="Messy customer lists with an answer key, plus invoices, contracts and letters. Desktop app and Python package." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://michaelnocito.github.io/recordforge/" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -465,6 +465,12 @@ html .rv.in{opacity:1;transform:none}
 /* reduced motion v01 (2026-12-21): no card tilt and no 3D art hover motion when the visitor asks for less motion, even if the setting changes after the page loads. */
 @media (prefers-reduced-motion:reduce){html [data-tilt],html [data-sm-tilt],html a.tool[style*="perspective"],html .art3d{transform:none!important}}
 /* soft-modern:end */
+
+.mess-table{overflow-x:auto;margin-top:24px;border:1px solid var(--line);border-radius:18px}
+.mess-table table{border-collapse:collapse;width:100%;min-width:820px;font-size:14px;text-align:left}
+.mess-table caption{caption-side:top;text-align:left;padding:12px 14px;font-weight:700}
+.mess-table th,.mess-table td{padding:9px 14px;border-top:1px solid var(--line);white-space:nowrap}
+.mess-table:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -482,6 +488,7 @@ html .rv.in{opacity:1;transform:none}
   <div class="orient">
     <span class="phase-chip">Open source · Offline</span>
     <ul class="nav-links">
+      <li><a href="#messy">Messy Lists</a></li>
       <li><a href="#file-types">File Types</a></li>
       <li><a href="#use-cases">Use Cases</a></li>
       <li><a href="#two-ways">App vs. Package</a></li>
@@ -498,15 +505,15 @@ html .rv.in{opacity:1;transform:none}
 <!-- HERO -->
 <section class="hero">
   <div class="welcome-card">
-    <div class="hero-eyebrow">Windows App + Python Package</div>
+    <div class="hero-eyebrow">Desktop app + Python package</div>
     <h1>Realistic test files.<br/><span>Zero real data.</span></h1>
     <p class="hero-sub">
-      Generate fictional invoices, contracts, purchase orders, offer letters,
-      customer records, and messy spreadsheets in seconds — no real names,
-      no real companies, no leaks.
+      Make customer lists that are messy the way real ones are, each with an
+      answer key. Add invoices, quotes, contracts and letters. Every name,
+      company and number is made up.
     </p>
     <p class="hero-proof">
-      <strong>PDFs · Word Docs · Excel · HTML</strong> &nbsp;·&nbsp; Windows installer + pip package &nbsp;·&nbsp; <strong>Fully offline</strong>
+      <strong>PDFs · Word Docs · Excel · HTML</strong> &nbsp;·&nbsp; Desktop app + Python package &nbsp;·&nbsp; <strong>Fully offline</strong>
     </p>
     <div class="btn-group">
       <a href="https://github.com/michaelnocito/recordforge/releases/latest" class="btn-primary">⬇ &nbsp;Download for Windows</a>
@@ -515,19 +522,46 @@ html .rv.in{opacity:1;transform:none}
   </div>
 </section>
 
+<!-- MESSY LISTS -->
+<section id="messy">
+  <div class="section-inner">
+    <div class="section-label">Messy Lists</div>
+    <h2>Practice on a mess you can check.</h2>
+    <p class="section-sub">Contacts, companies and deals that link together, broken the way real files break. Each one comes with an answer key that says what is wrong, row by row.</p>
+    <div class="mess-table" role="region" aria-label="Three rows from a messy contact list" tabindex="0">
+      <table>
+        <caption>Three rows from one messy contact list</caption>
+        <thead><tr><th scope="col">CONTACT_NO</th><th scope="col">Full Name</th><th scope="col">ORG</th><th scope="col">Telephone</th><th scope="col">City/St/Zip</th><th scope="col">STATUS</th><th scope="col">Last spoke</th></tr></thead>
+        <tbody>
+          <tr><td>00042</td><td>Pérez, Omar</td><td>CORVANE FREIGHT CO.</td><td>973.555.0169</td><td>Newark, nj 07102</td><td>Client</td><td>end of March</td></tr>
+          <tr><td>42</td><td>Omar&nbsp; Pérez</td><td>Corvane Freight</td><td>(973) 555-0169 x11</td><td>Newark, New Jersey 7102</td><td>CUST</td><td>3/27/22</td></tr>
+          <tr><td>00043</td><td>Liz Jensen</td><td>N/A</td><td></td><td>Boise, ID</td><td>MQL</td><td>1/1/1900</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="types-grid" style="margin-top:24px">
+      <div class="type-card"><h3>Three kinds of mess</h3><p>One person's tracker kept for years, an export from an old system, or three teams' lists pasted together.</p></div>
+      <div class="type-card"><h3>Four files each time</h3><p>The messy list, the answer key, the clean list, and the rules a clean list has to meet.</p></div>
+      <div class="type-card"><h3>Documents that match</h3><p>Invoices, quotes, account letters and contact forms for people on the list, with an index that ties each one to its record.</p></div>
+      <div class="type-card"><h3>Made for Spreadsheet Cleaner</h3><p>Open the list in <a href="https://michaelnocito.github.io/spreadsheet-cleaner/">Spreadsheet Cleaner</a>, fix it, then compare your result with the clean list.</p></div>
+    </div>
+    <p class="section-sub" style="margin-top:20px"><strong>Where to get it:</strong> the messy lists are in the Python package. The Windows download is an earlier version and does not have them.</p>
+  </div>
+</section>
+
 <!-- FILE TYPES -->
 <section id="file-types">
   <div class="section-inner">
     <div style="text-align:center; margin-bottom: 40px;">
       <div class="section-label">What It Generates</div>
-      <h2>Four formats. Dozens of document types.</h2>
+      <h2>Documents and data, in the format you need.</h2>
       <p class="section-sub" style="margin: 0 auto;">Every output is fictional. Every field — name, address, amount — is randomized per file.</p>
     </div>
     <div class="types-grid">
       <div class="type-card">
         <div class="type-icon"><img class="art3d" src="assets/art/page_facing_up_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <h3>PDF</h3>
-        <p>Print-ready fictional business documents, formatted and signed.</p>
+        <p>Print-ready business documents, each marked SAMPLE on every page.</p>
         <div class="type-examples">
           <span class="type-ex">Invoice</span>
           <span class="type-ex">Contract</span>
@@ -540,20 +574,21 @@ html .rv.in{opacity:1;transform:none}
         <h3>Word (.docx)</h3>
         <p>Editable Word documents with realistic formatting and content.</p>
         <div class="type-examples">
-          <span class="type-ex">Report</span>
           <span class="type-ex">Contract</span>
-          <span class="type-ex">Memo</span>
+          <span class="type-ex">Procedure</span>
+          <span class="type-ex">Intake Form</span>
           <span class="type-ex">Letter</span>
         </div>
       </div>
       <div class="type-card">
         <div class="type-icon"><img class="art3d" src="assets/art/bar_chart_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
-        <h3>Excel (.xlsx)</h3>
-        <p>Clean or intentionally messy datasets — perfect for ETL testing and cleanup drills.</p>
+        <h3>Excel and CSV</h3>
+        <p>Clean or messy lists, with the headers in row 1 so other tools can read them.</p>
         <div class="type-examples">
-          <span class="type-ex">Customers</span>
+          <span class="type-ex">Contacts</span>
+          <span class="type-ex">Companies</span>
+          <span class="type-ex">Deals</span>
           <span class="type-ex">Transactions</span>
-          <span class="type-ex">Messy Data</span>
         </div>
       </div>
       <div class="type-card">
@@ -562,8 +597,8 @@ html .rv.in{opacity:1;transform:none}
         <p>Rendered web-style documents for scraping tests and UI demos.</p>
         <div class="type-examples">
           <span class="type-ex">Invoice</span>
-          <span class="type-ex">Report</span>
-          <span class="type-ex">Table</span>
+          <span class="type-ex">Quote</span>
+          <span class="type-ex">Purchase Order</span>
         </div>
       </div>
     </div>
@@ -580,7 +615,7 @@ html .rv.in{opacity:1;transform:none}
       <div class="usecase-card">
         <div class="usecase-icon"><img class="art3d" src="assets/art/test_tube_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <h3>QA &amp; Testing</h3>
-        <p>Feed your pipelines, parsers, and validators a folder of realistic edge cases. Invoices with long names. Purchase orders with zero amounts. Contracts with weird formatting.</p>
+        <p>Feed your parsers and validators files that push them: odd characters, values at the limit, impossible dates, and two records with one ID.</p>
       </div>
       <div class="usecase-card">
         <div class="usecase-icon"><img class="art3d" src="assets/art/microphone_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
@@ -622,7 +657,7 @@ html .rv.in{opacity:1;transform:none}
     <div class="twoways-grid">
       <div class="way-card">
         <div class="way-header">
-          <div class="way-tag app-tag">Windows App</div>
+          <div class="way-tag app-tag">Desktop App</div>
           <h3>Desktop Installer</h3>
           <p class="way-sub">No Python required · 3-step wizard · runs offline</p>
         </div>
@@ -651,13 +686,13 @@ html .rv.in{opacity:1;transform:none}
             <li>CLI for quick one-liners from any terminal</li>
             <li>Python API for scripted, repeatable generation</li>
             <li>Works on Windows, macOS, and Linux</li>
-            <li>Extend with custom document type plugins</li>
+            <li>Describe your own linked tables in a small schema file</li>
           </ul>
           <div class="code-block">
             <div class="code-bar">terminal</div>
             <div class="code-body">
               <div><span class="c-dollar">$ </span><span class="c-text">git clone https://github.com/michaelnocito/recordforge</span></div><div><span class="c-dollar">$ </span><span class="c-text">cd recordforge &amp;&amp; pip install -e .</span></div>
-              <div><span class="c-dollar">$ </span><span class="c-text">recordforge generate --type invoice --count 50 --format pdf</span></div>
+              <div><span class="c-dollar">$ </span><span class="c-text">recordforge generate-messy --list crm --documents 10</span></div>
             </div>
           </div>
         </div>
@@ -744,7 +779,7 @@ html .rv.in{opacity:1;transform:none}
         <div class="project-link-icon"><img class="art3d" src="assets/art/soap_3d_v01.webp" alt="" width="40" height="40" loading="lazy" decoding="async"></div>
         <div class="project-link-text">
           <strong>Spreadsheet Cleaner</strong>
-          <span>A beginner Python project. Build a real data-cleaning tool.</span>
+          <span>Check, fix and match a messy spreadsheet before it moves.</span>
         </div>
       </a>
       <a href="https://www.linkedin.com/in/michaelnocito" target="_blank" class="project-link">
