@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ---
 
+## [2.3.1] - 2026-12-29
+
+### Fixed
+- Browser version: every record now shows across its own row. In 2.3.0 the cells piled up in the first column on screen. The saved files were right.
+- Browser version: the SAMPLE mark on a document preview stays on one line, and the name shows on phones.
+
 ## [2.3.0] - 2026-12-28
 
 ### RecordForge in a browser

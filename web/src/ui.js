@@ -89,7 +89,7 @@ const cellText = v => v instanceof RF.Money ? (O.format === 'csv' ? String(v) : 
 function rowHtml(t, i) {
   const r = t.rows[i], n = i + 1, bad = (j, text) => marks.has(`${n}:${j}`) ? ` class="bad" role="button" tabindex="-1" aria-pressed="false" data-at="${n}:${j}" aria-label="${esc(`${text || 'Blank'}, row ${n}. What is wrong?`)}"` : '';
   const first = marks.has(`${n}:-1`) ? bad(-1, `Row ${n}`).replace('class="bad"', 'class="no bad"') : ' class="no"';
-  return `<tr class="${r.kind}${t.highlighted.has(n) ? ' hl' : ''}"><td${first}>${n}</td>${r.values.map((v, j) => { const s = cellText(v), b = bad(j, s); return `<td${b || (typeof v === 'object' && v ? ' class="num"' : '')}>${esc(s)}</td>`; }).join('')}</tr>`;
+  return `<tr class="row-${r.kind}${t.highlighted.has(n) ? ' hl' : ''}"><td${first}>${n}</td>${r.values.map((v, j) => { const s = cellText(v), b = bad(j, s); return `<td${b || (typeof v === 'object' && v ? ' class="num"' : '')}>${esc(s)}</td>`; }).join('')}</tr>`;
 }
 function drawTable(t) {
   const bad = t.changes.length, records = t.rows.filter(r => r.kind === 'data').length;
