@@ -178,6 +178,19 @@ work that matters.
 
 ---
 
+## In a Browser
+
+`docs/app/index.html` is RecordForge as one page. Open it on a phone or a
+computer, pick a list, see each problem marked, and save the files. It makes
+messy lists and documents. Clean data, SQL, JSON and Parquet are in the Python
+package. After changing anything in `web/src` or a word list, rebuild it:
+
+```
+python web/build.py
+```
+
+---
+
 ## Messy Lists With an Answer Key
 
 ```

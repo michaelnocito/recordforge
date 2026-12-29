@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 
 ---
 
+## [2.3.0] - 2026-12-28
+
+### RecordForge in a browser
+- One page that works on a phone or a computer, with nothing to install and no connection needed: `docs/app/index.html`, built by `web/build.py`.
+- All nine messy lists, three styles, three levels and your own mix, with the answer key, clean list, rules and matching documents.
+- The list shows on the page with every problem marked. Pick a mark to see what the cell should say.
+- Six other documents, as PDF or Word. Save one file or all of them in a zip.
+- The same repeat number makes the same list as the Python package. `tests/test_web_parity.py` compares them cell by cell.
+
+### Fixed
+- Made-up phone numbers all use 555-01xx, and email addresses end in `.example`, so none can reach a real person.
+
 ## [2.2.0] - 2026-12-28
 
 In the Python package. The Windows download is still an earlier version.

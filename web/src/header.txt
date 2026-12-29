@@ -1,0 +1,42 @@
+RecordForge, browser version, v@VERSION@
+Built from web/src by web/build.py in github.com/michaelnocito/recordforge. Edit there, then rebuild.
+Copyright (c) 2026 Michael Nocito. MIT License.
+
+App brief
+- Job: get a messy test spreadsheet, or a sample document, that looks real and holds no real data.
+- Core action: pick a list and download it. It is made before you ask, so that is two taps.
+- Always in view: the Download button, and on a PC the list itself.
+- Keep list: nine lists, three kinds of mess, three levels, own mix of 34 problems, rows, Excel or CSV, matching documents, six other documents, PDF or Word, repeat number, one file or all.
+- In the way: accounts, uploads, a wizard. There are none.
+
+Site standards on: look, screens, accessibility, words. Off: lessons, sign-in, sync, references.
+Skipped: Analytics, because this page makes no requests. Saved: only your choices, on this device.
+Skipped: clean data on its own, SQL, JSON and Parquet files. Those stay in the Python version.
+
+Changelog
+- 2.3.0 (2026-12-28): first browser version.
+
+Type: Figtree, SIL Open Font License 1.1 (web/src/fonts/LICENSE_figtree.txt).
+Art: Fluent Emoji by Microsoft.
+
+MIT License
+
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

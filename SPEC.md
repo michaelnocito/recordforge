@@ -501,6 +501,25 @@ Keep all v1 deps (reportlab, python-docx, openpyxl, pywebview).
 
 ---
 
+## Browser Version  (`web/`, added in 2.3.0)
+
+A port of the messy-list engine and the documents to one offline page. The
+Python package stays the source: `web/export_data.py` hands over its word
+lists, columns and document text at build time.
+
+| File | Job |
+|---|---|
+| `src/rng.js` | Python's random numbers, so one repeat number gives the same list in both |
+| `src/engine.js` | Clean lists, problems, layout, answer key |
+| `src/files.js` | Excel, CSV, rules and zip files |
+| `src/documents.js` | Matching and stand-alone documents, as PDF or Word |
+| `src/ui.js`, `page.html`, `style.css` | The screen |
+
+`tests/test_web_parity.py` compares both versions. Change the Python engine
+and the port together.
+
+---
+
 ## Messy Lists  (`recordforge/messy/`, added in 2.2.0)
 
 One clean list goes in. A messy file, its answer key, the clean list and a
