@@ -62,6 +62,37 @@ def generate(
         raise typer.Exit(1)
 
 
+@app.command(name="generate-messy")
+def generate_messy(
+    list_type: str = typer.Option("customers", "--list", help="Which list to make; see list-types"),
+    style: str = typer.Option("tracker", "--style", help="tracker | export | combined"),
+    level: str = typer.Option("typical", "--level", help="light | typical | heavy"),
+    problems: Optional[str] = typer.Option(
+        None, "--problems", help="Pick your own problems, e.g. 'missing=0.1,title_rows=1'"
+    ),
+    format: str = typer.Option("xlsx", "--format", help="xlsx | csv"),
+    count: int = typer.Option(1, "--count", help="How many messy files (1-100)"),
+    rows: int = typer.Option(120, "--rows", help="Records per file"),
+    output: Optional[Path] = typer.Option(None, "--output", help="Output directory"),
+    seed: Optional[int] = typer.Option(None, "--seed", help="Integer seed for reproducible output"),
+) -> None:
+    """Generate realistic messy lists, each with an answer key and clean copy."""
+    import recordforge as rf
+
+    try:
+        docs = rf.generate_messy(
+            list_type=list_type, format=format, count=count, output=output, seed=seed,
+            rows=rows, style=style, level=level,
+            problems=_parse_dirty(problems) if problems else None,
+        )
+        for doc in docs:
+            typer.echo(str(doc.path))
+        typer.echo(f"\nGenerated {len(docs)} file(s).")
+    except ValueError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(1)
+
+
 @app.command(name="generate-related")
 def generate_related(
     format: str = typer.Option(
@@ -118,6 +149,7 @@ def list_types() -> None:
     import recordforge as rf
 
     from recordforge.core.dirty import DIRTY_TYPES
+    from recordforge.messy import LIST_REGISTRY, PROBLEMS, STYLES
 
     types = rf.list_types()
     typer.echo("Document types (use with --format pdf | docx | html):")
@@ -128,6 +160,14 @@ def list_types() -> None:
         typer.echo(f"  {t}")
     typer.echo("\nDirty error types (use with --dirty key=rate,...):")
     typer.echo(f"  {', '.join(DIRTY_TYPES)}")
+    typer.echo("\nMessy lists (use with generate-messy --list):")
+    typer.echo(f"  {', '.join(LIST_REGISTRY)}")
+    typer.echo("\nMessy styles (use with --style):")
+    for item in STYLES.values():
+        typer.echo(f"  {item.key}: {item.summary}")
+    typer.echo("\nProblems you can pick yourself (use with --problems key=rate,...):")
+    for problem in PROBLEMS.values():
+        typer.echo(f"  {problem.key}: {problem.label}, such as {problem.example}")
 
 
 @app.command()

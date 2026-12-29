@@ -204,6 +204,50 @@ def generate_schema(
     return [renderer(name, rows, out_dir) for name, rows in datasets.items()]
 
 
+def generate_messy(
+    list_type: str = "customers",
+    format: str = "xlsx",
+    count: int = 1,
+    output: str | Path | None = None,
+    seed: int | None = None,
+    rows: int = 120,
+    style: str = "tracker",
+    level: str = "typical",
+    problems: dict[str, float] | None = None,
+) -> list[GeneratedDoc]:
+    """Generate realistic messy lists, each with an answer key.
+
+    ``style`` sets how the file got messy (tracker, export, combined) and
+    ``level`` how badly (light, typical, heavy). ``problems`` maps problem keys
+    to rates and replaces the style's own list. Each file comes as a set: the
+    messy list, its answer key, the clean list, and the rules the clean list
+    meets. Raises ValueError for an unknown choice.
+    """
+    from recordforge.core.seed import get_rng, set_seed as _set_seed
+    from recordforge.messy import (
+        LIST_REGISTRY, MESSY_FORMATS, build_options, make_table, write_set,
+    )
+    from recordforge.messy.workbook import usable_options
+
+    if list_type not in LIST_REGISTRY:
+        raise ValueError(f"Unknown list '{list_type}'. Use {', '.join(LIST_REGISTRY)}.")
+    if format not in MESSY_FORMATS:
+        raise ValueError(f"Format '{format}' is not valid here. Use {', '.join(MESSY_FORMATS)}.")
+    options = usable_options(build_options(style, level, problems), format)
+
+    if seed is not None:
+        _set_seed(seed)
+    rng = get_rng()
+    out_dir = Path(output) if output else Path.home() / "Documents" / "recordforge"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    results: list[GeneratedDoc] = []
+    for _ in range(max(1, min(count, 100))):
+        sheet = LIST_REGISTRY[list_type](rng, max(1, min(rows, 100_000)))
+        results += write_set(make_table(sheet, options, rng, style), format, out_dir)
+    return results
+
+
 def list_types() -> dict[str, list[str]]:
     """Return all available type keys grouped by category."""
     from recordforge.generators.data import DATA_REGISTRY
@@ -217,6 +261,7 @@ def list_types() -> dict[str, list[str]]:
 
 __all__ = [
     "generate",
+    "generate_messy",
     "generate_related",
     "generate_schema",
     "list_types",

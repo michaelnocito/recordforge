@@ -383,7 +383,7 @@ def test_xlsx_escapes_null_byte(tmp_path: Path):
     from recordforge.renderers.xlsx import render
     doc = render("t", [{"a": "x\x00y"}], tmp_path)
     ws = openpyxl.load_workbook(doc.path).active
-    assert ws.cell(3, 1).value == "x\\x00y"
+    assert ws.cell(2, 1).value == "x\\x00y"
 
 
 # --- Dirtying engine ---
@@ -843,3 +843,15 @@ def test_same_seed_same_total_due():
     set_seed(42)
     b = build(get_rng())
     assert a.total_due == b.total_due
+
+
+# --- Excel files other tools can read ---
+
+def test_xlsx_headers_are_in_row_one(tmp_path: Path):
+    """The fictional-data notice sits on its own tab, not above the headers."""
+    import openpyxl
+    from recordforge.renderers.xlsx import DISCLAIMER, render
+    doc = render("customers", [{"customer_id": "CUST-1", "name": "Ana"}], tmp_path)
+    wb = openpyxl.load_workbook(doc.path)
+    assert [c.value for c in wb.worksheets[0][1]] == ["customer_id", "name"]
+    assert wb.worksheets[-1]["A1"].value == DISCLAIMER
