@@ -18,7 +18,6 @@ env/
 dist/
 build/
 *.spec
-!RecordForge.spec
 
 # Output folders — never commit generated test files or installer artifacts
 sample_docs/
