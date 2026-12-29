@@ -93,12 +93,13 @@ LAST_NAMES: list[str] = [
     "Webb", "Simpson", "Stevens", "Tucker", "Porter", "Hunter", "Hicks",
 ]
 
+# .example is reserved, so no address can reach a real person.
 EMAIL_DOMAINS: list[str] = [
-    "acmecorp.io", "bridgepoint.co", "crestlinegroup.net", "dataworks.biz",
-    "elevateops.co", "frontiertech.io", "graniteadvisors.com", "harborgroup.net",
-    "ironbridge.biz", "junipersystems.co", "keystonellc.io", "lakewoodco.net",
-    "monarchtech.biz", "navigatecorp.co", "oakridgeinc.io", "paragonworks.net",
-    "quantumgrp.biz", "ridgelineops.co", "silverstoneco.io", "tridentgroup.net",
+    "acmecorp.example", "bridgepoint.example", "crestlinegroup.example", "dataworks.example",
+    "elevateops.example", "frontiertech.example", "graniteadvisors.example", "harborgroup.example",
+    "ironbridge.example", "junipersystems.example", "keystonellc.example", "lakewoodco.example",
+    "monarchtech.example", "navigatecorp.example", "oakridgeinc.example", "paragonworks.example",
+    "quantumgrp.example", "ridgelineops.example", "silverstoneco.example", "tridentgroup.example",
 ]
 
 PRODUCTS: list[str] = [
@@ -150,8 +151,8 @@ def rand_person(rng: random.Random) -> str:
 
 
 def rand_phone(rng: random.Random) -> str:
-    """Generate a random US phone number string."""
-    return f"({rng.randint(200, 989)}) {rng.randint(200, 989)}-{rng.randint(1000, 9999)}"
+    """Generate a US phone number in the 555-01xx range, which is kept for fiction."""
+    return f"({rng.randint(201, 989)}) 555-01{rng.randint(0, 99):02d}"
 
 
 def rand_address(rng: random.Random) -> tuple[str, str]:

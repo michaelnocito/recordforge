@@ -98,6 +98,10 @@ outside the public repo.
 - Answer key, clean list and rules file with every messy list.
 - Matching invoices, quotes, letters and forms, with an index of record IDs.
 
+**Browser version (v2.3.0)**
+- Messy lists and documents on one page that works offline on a phone or a
+  computer, checked cell by cell against the Python package.
+
 ### Next: fits into your pipeline
 - **pytest plugin, dbt-seed output, and CI recipes.**
 - **Integrity breakers** — deliberately invalid data (orphan keys, ragged rows,

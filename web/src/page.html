@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--HEADER-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--CSP-->
+<title>RecordForge</title>
+<meta name="claude:search" content="RecordForge makes messy test spreadsheets with an answer key. Pick a customer, vendor or employee list, choose how it got messy and how badly, see every problem marked in the table, and download Excel or CSV files. It also makes sample invoices, contracts, quotes and letters. Soft modern look with a data table. Also called a fake data or test data generator.">
+<!--META-->
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <!--CRUMB-->
+  <span class="brand"><img src="/*LOGO*/" alt="" width="28" height="28"><span>RecordForge</span></span>
+  <span class="note">Everything here is made up</span>
+  <button type="button" class="icon" id="pal" aria-label="Colors" aria-expanded="false" aria-controls="palette"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button>
+</header>
+<div class="palette" id="palette" role="group" aria-label="Colors and light mode" hidden></div>
+<main id="main" tabindex="-1">
+  <form class="side" id="side" aria-label="What to make">
+    <h1 id="title">Make a messy spreadsheet</h1>
+    <div class="seg full" role="group" aria-label="Kind of file">
+      <button type="button" data-mode="lists" aria-pressed="true">Spreadsheets</button>
+      <button type="button" data-mode="docs" aria-pressed="false">Documents</button>
+    </div>
+
+    <div class="stack" data-for="lists">
+      <label class="f" for="list">Which list?<select id="list"></select><small id="listText"></small></label>
+      <fieldset class="f"><legend>How did it get messy?</legend><div class="picks" id="styles"></div></fieldset>
+      <fieldset class="f"><legend>How bad is it?</legend><div class="chips" id="levels"></div></fieldset>
+      <div class="two">
+        <label class="f" for="rows">Rows<input id="rows" type="number" inputmode="numeric" min="1" max="20000"></label>
+        <label class="f" for="format">File type<select id="format"><option value="xlsx">Excel</option><option value="csv">CSV</option></select></label>
+      </div>
+      <details class="fold" id="matching"><summary>Add matching documents</summary><div>
+        <p class="help">Invoices, quotes, letters and forms for people on the list, plus an index that ties each one to its record.</p>
+        <div class="two">
+          <label class="f" for="extra">How many<input id="extra" type="number" inputmode="numeric" min="0" max="50"></label>
+          <label class="f" for="extraFormat">File type<select id="extraFormat"><option value="pdf">PDF</option><option value="docx">Word</option></select></label>
+        </div>
+      </div></details>
+      <details class="fold" id="own"><summary>Choose the problems yourself</summary><div>
+        <p class="help" id="ownNote"></p>
+        <div id="problems"></div>
+        <button type="button" class="btn" id="usual">Use the usual mix</button>
+      </div></details>
+    </div>
+
+    <div class="stack" data-for="docs" hidden>
+      <fieldset class="f"><legend>Which document?</legend><div class="picks" id="docTypes"></div></fieldset>
+      <div class="two">
+        <label class="f" for="many">How many<input id="many" type="number" inputmode="numeric" min="1" max="50"></label>
+        <label class="f" for="docFormat">File type<select id="docFormat"><option value="pdf">PDF</option><option value="docx">Word</option></select></label>
+      </div>
+    </div>
+
+    <div class="f"><label for="seed">Repeat number</label>
+      <div class="join"><input id="seed" type="number" inputmode="numeric" min="0" max="4294967295" aria-describedby="seedHelp"><button type="button" class="btn" id="fresh">New data</button></div>
+      <small id="seedHelp">Use the same number and choices to get this data again.</small></div>
+    <details class="fold" id="one"><summary>Save one file at a time</summary><div class="dl" id="files"></div></details>
+    <!--FOOTER-->
+  </form>
+
+  <section class="data" id="data" aria-label="Preview" tabindex="-1">
+    <div class="tools"><div class="seg" id="tabs" role="group" aria-label="Which file to look at"></div><p id="sum"></p>
+      <label class="check" id="markBox"><input type="checkbox" id="mark" checked>Mark problems</label></div>
+    <p class="what" id="what" role="status"></p>
+    <div class="grid" id="grid" tabindex="0" role="region" aria-label="The file"></div>
+  </section>
+</main>
+<div class="dock"><p class="err" id="err" role="alert" hidden></p>
+  <button type="button" class="btn" id="jump">See the file</button>
+  <button type="button" class="btn go big" id="all">Download</button></div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<script>/*ENGINE*/</script>
+<script>/*UI*/</script>
+</body>
+</html>
