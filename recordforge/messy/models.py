@@ -5,8 +5,8 @@ from datetime import date
 from decimal import Decimal
 
 ROLES = (
-    "id", "ref", "company", "person", "email", "phone", "date", "money",
-    "number", "category", "zip", "text",
+    "id", "ref", "link", "company", "person", "first", "last", "email", "phone",
+    "date", "money", "number", "category", "zip", "text",
 )
 
 
@@ -27,6 +27,26 @@ class Column:
     unique: bool = False
 
 
+@dataclass(frozen=True)
+class Join:
+    """Several columns that messy files squeeze into one, such as a full name.
+
+    ``flipped`` is the other order people write it in, as in "Cruz, Ana".
+    """
+
+    label: str
+    parts: tuple[str, ...]
+    layout: str
+    flipped: str | None = None
+
+    def render(self, cells: dict, is_flipped: bool = False) -> str:
+        """Write the parts as one value, without stray commas for blanks."""
+        values = [plain(cells[p]) for p in self.parts]
+        layout = self.flipped if is_flipped and self.flipped else self.layout
+        text = layout.format(*values)
+        return text if all(values) else " ".join(text.split()).strip(" ,").replace(" ,", ",")
+
+
 @dataclass
 class CleanSheet:
     """A correct list, before anything goes wrong with it."""
@@ -37,6 +57,7 @@ class CleanSheet:
     rows: list[dict]
     key_column: str
     group_column: str | None = None
+    joins: list[Join] = field(default_factory=list)
 
     def column(self, key: str) -> Column:
         """Return the column with this key."""

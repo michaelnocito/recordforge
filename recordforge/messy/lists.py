@@ -1,7 +1,7 @@
 """Clean lists the messy engine can start from.
 
-Each builder returns a CleanSheet. The five here describe RecordForge's
-existing data types, so any of them can be made messy.
+The customer lists come from one linked set (see crm.py). The rest describe
+RecordForge's simple data types, so any of them can be made messy too.
 """
 
 import random
@@ -10,13 +10,14 @@ from decimal import Decimal
 from typing import Callable
 
 from recordforge.generators.data import DATA_REGISTRY
+from recordforge.messy.crm import Crm, build_crm
 from recordforge.messy.models import CleanSheet, Column
 
 _PHONE = Column("phone", "Phone", "phone", ("Ph #", "Telephone", "Contact No"))
 
 _COLUMNS: dict[str, tuple[str, str | None, list[Column]]] = {
     # type: (title, group column, columns)
-    "customers": ("Customer list", None, [
+    "customers": ("Short customer list", None, [
         Column("customer_id", "Customer ID", "id", ("Cust #", "CUST_NO", "Acct"), required=True, unique=True),
         Column("name", "Contact Name", "person", ("Name", "CONTACT", "Cust Contact")),
         Column("company", "Company", "company", ("Company Nm", "ORG", "Account")),
@@ -93,15 +94,47 @@ def _from_data_type(key: str) -> Callable[[random.Random, int], CleanSheet]:
     return build
 
 
-LIST_REGISTRY: dict[str, Callable[[random.Random, int], CleanSheet]] = {
+SIMPLE_LISTS: dict[str, Callable[[random.Random, int], CleanSheet]] = {
     key: _from_data_type(key) for key in _COLUMNS
 }
 
+# Name, what is inside, and which lists come out.
+CRM_LISTS: dict[str, tuple[str, str, tuple[str, ...]]] = {
+    "crm": ("Full customer set", "Contacts, companies and deals that link together", ("contacts", "companies", "deals")),
+    "contacts": ("Contacts", "Names, titles, emails, phones, addresses, sources, stages", ("contacts",)),
+    "companies": ("Companies", "Names, industries, addresses, staff, revenue", ("companies",)),
+    "deals": ("Deals", "Stages, amounts, dates, and the company each belongs to", ("deals",)),
+}
+
+LIST_KEYS: tuple[str, ...] = (*CRM_LISTS, *SIMPLE_LISTS)
+
+
+def _crm_for(key: str, rng: random.Random, count: int) -> Crm:
+    """Size the linked set so the list that was asked for has ``count`` rows."""
+    if key == "companies":
+        return build_crm(rng, count, count, count // 2)
+    if key == "deals":
+        return build_crm(rng, count // 4 + 1, count // 2 + 1, count)
+    return build_crm(rng, count // 3 + 1, count, count // 2 + 1)
+
+
+def build_lists(key: str, rng: random.Random, count: int) -> tuple[list[CleanSheet], Crm | None]:
+    """Build the clean list or lists for a key, and the linked set behind them."""
+    if key in CRM_LISTS:
+        crm = _crm_for(key, rng, count)
+        return [getattr(crm, name) for name in CRM_LISTS[key][2]], crm
+    if key in SIMPLE_LISTS:
+        return [SIMPLE_LISTS[key](rng, count)], None
+    raise ValueError(f"Unknown list '{key}'. Use {', '.join(LIST_KEYS)}.")
+
 
 def list_cards() -> list[dict]:
-    """Name and columns of each list, for the app's picker."""
-    cards = []
-    for key, build in LIST_REGISTRY.items():
-        sheet = build(random.Random(0), 1)
-        cards.append({"key": key, "title": sheet.title, "columns": [c.label for c in sheet.columns]})
+    """Name and contents of each list, for the app's picker."""
+    cards = [
+        {"key": k, "title": title, "text": text, "has_documents": True}
+        for k, (title, text, _) in CRM_LISTS.items()
+    ]
+    for key, (title, _, columns) in _COLUMNS.items():
+        text = ", ".join(c.label for c in columns)
+        cards.append({"key": key, "title": title, "text": text, "has_documents": False})
     return cards

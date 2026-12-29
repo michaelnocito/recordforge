@@ -498,3 +498,36 @@ Keep all v1 deps (reportlab, python-docx, openpyxl, pywebview).
 - Schema import (custom templates via JSON/YAML)
 - Web UI
 - CI/CD integration
+
+---
+
+## Messy Lists  (`recordforge/messy/`, added in 2.2.0)
+
+One clean list goes in. A messy file, its answer key, the clean list and a
+rules file come out.
+
+| Module | Job |
+|---|---|
+| `models.py` | `Column` (with a role, other headers and other spellings), `CleanSheet`, `Change` |
+| `catalog.py` | The 34 problems, the three styles, the levels |
+| `cells.py` | One function per cell problem, chosen by column role |
+| `engine.py` | Applies cell and row problems, logs each `Change` |
+| `layout.py` | Titles, blank rows, squeezed columns, and the row number of each change |
+| `workbook.py` | Writes Excel, CSV and the answer key |
+| `crm.py`, `crm_words.py` | Contacts, companies and deals from one linked set |
+| `crm_documents.py` | Documents written from the clean records |
+| `target_rules.py` | Rules in Spreadsheet Cleaner's schema format |
+
+Rules for changes here:
+
+- A cell gets one problem at most, so the answer key has one right answer.
+- A problem someone picks always shows up at least once if it fits the list.
+- Nothing is broken without a `Change`. `tests/test_messy.py` repairs each file
+  from its answer key alone and compares it with the clean list.
+- Phones use 555-01xx and web addresses end in `.example`, so they can't be real.
+
+To add a list, describe its columns by role and add a builder in `lists.py`.
+The app picks it up from there.
+
+XLSX files keep their headers in row 1. The fictional-data notice is on the
+last tab.

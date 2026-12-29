@@ -14,8 +14,9 @@ from recordforge.messy.models import Column
 
 CellFn = Callable[[object, Column, random.Random, int], object]
 
-_TEXT_ROLES = {"company", "person", "category", "text"}
-_GARBLED = {"ñ": "Ã±", "é": "Ã©", "ü": "Ã¼", "ö": "Ã¶", "á": "Ã¡", "í": "Ã­", "ó": "Ã³", "’": "â€™"}
+_NAME_ROLES = {"company", "person", "first", "last"}
+_TEXT_ROLES = _NAME_ROLES | {"category", "text"}
+_GARBLED = {"ä": "Ã¤", "ë": "Ã«", "ñ": "Ã±", "é": "Ã©", "ü": "Ã¼", "ö": "Ã¶", "á": "Ã¡", "í": "Ã­", "ó": "Ã³", "’": "â€™"}
 _SUFFIX_FORMS = {
     "LLC": ("L.L.C.", "Llc", ""),
     "Inc.": ("Inc", "Incorporated", "INC", ""),
@@ -47,12 +48,13 @@ def date_text(value: date, style: int) -> str:
         f"{y}-{m:02d}-{d:02d}",
         f"{d:02d}.{m:02d}.{y}",
         f"{month[:3]} {d} {y}",
+        f"{d}/{m}/{y}",  # day first: some of these can be read two ways
     )[style]
 
 
 def _date_formats(value: object, col: Column, rng: random.Random, office: int) -> object:
     if office:
-        return date_text(value, {1: 0, 2: 3}.get(office, 2))
+        return date_text(value, {1: 2, 2: 7}.get(office, 3))
     return date_text(value, rng.randrange(7))
 
 
@@ -151,6 +153,11 @@ def _lost_zeros(value: object, col: Column, rng: random.Random, office: int) -> 
     return text.lstrip("0") if text.startswith("0") and text.strip("0") else None
 
 
+def _broken_links(value: object, col: Column, rng: random.Random, office: int) -> object:
+    head = str(value).rstrip("0123456789")
+    return f"{head}9{rng.randint(1000, 9999)}"
+
+
 def _garbled_text(value: object, col: Column, rng: random.Random, office: int) -> object:
     text = str(value)
     out = "".join(_GARBLED.get(ch, ch) for ch in text)
@@ -163,18 +170,19 @@ def _cell_errors(value: object, col: Column, rng: random.Random, office: int) ->
 
 # problem -> (roles it can hit, function)
 CELL_PROBLEMS: dict[str, tuple[set[str], CellFn]] = {
-    "garbled_text": ({"company", "person", "text"}, _garbled_text),
+    "broken_links": ({"link"}, _broken_links),
+    "garbled_text": (_NAME_ROLES | {"text"}, _garbled_text),
     "lost_zeros": ({"zip", "id", "ref"}, _lost_zeros),
     "vague_dates": ({"date"}, _vague_dates),
     "bad_emails": ({"email"}, _bad_emails),
-    "missing": ({"company", "person", "email", "phone", "date", "money", "number",
+    "missing": (_NAME_ROLES | {"email", "phone", "date", "money", "number",
                  "category", "zip", "text"}, _missing),
     "placeholders": ({"person", "email", "phone", "date", "money", "number",
                       "category", "text"}, _placeholders),
-    "cell_errors": ({"company", "person", "money", "number", "category"}, _cell_errors),
-    "typos": ({"company", "person", "text"}, _typos),
-    "spaces": (_TEXT_ROLES | {"id", "ref", "email"}, _spaces),
-    "casing": ({"company", "person"}, _casing),
+    "cell_errors": (_NAME_ROLES | {"money", "number", "category"}, _cell_errors),
+    "typos": (_NAME_ROLES | {"text"}, _typos),
+    "spaces": (_TEXT_ROLES | {"id", "ref", "link", "email"}, _spaces),
+    "casing": (_NAME_ROLES, _casing),
     "date_formats": ({"date"}, _date_formats),
     "value_variants": ({"category"}, _value_variants),
     "company_variants": ({"company"}, _company_variants),

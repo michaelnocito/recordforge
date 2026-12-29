@@ -4,9 +4,25 @@ All notable changes to this project are documented here.
 
 ---
 
-## [Unreleased]
+## [2.2.0] - 2026-12-28
+
+In the Python package. The Windows download is still an earlier version.
+
+### Messy lists you can check
+- `generate-messy` makes customer lists that are messy the way real ones are: contacts, companies and deals that link together. Vendors, transactions, employees and inventory work too.
+- Three styles: a hand-kept tracker, an old system export, and several teams' lists pasted together. Three levels, or pick from 34 problems yourself.
+- Every messy list comes with an answer key by row, the clean list, and a rules file Spreadsheet Cleaner can check against.
+- Matching invoices, quotes, account letters and contact forms, with an index that ties each to its record IDs.
+
+### Changed
+- Excel files have their headers in row 1. The note that the data is made up moved to a last tab, so other tools read the sheet correctly.
+- The app is one screen in place of three steps, with messy spreadsheets first.
+
+### Fixed
+- The title on PDF documents was cut off by the line under it.
 
 ### Website
+- New section on messy lists. Took out document types and plugins the app does not have.
 
 - The install steps clone the repo and run `pip install -e .`, the way INSTALL.md describes. The old command pointed at a package that is not on PyPI.
 

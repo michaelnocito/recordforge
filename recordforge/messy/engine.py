@@ -3,6 +3,7 @@
 import random
 
 from recordforge.messy.cells import CELL_PROBLEMS, TEAM_HABITS
+from recordforge.messy.crm_words import NICKNAMES
 from recordforge.messy.models import Change, CleanSheet, Column, MessyRow
 
 _SWAPS = (("email", "phone"), ("phone", "email"), ("person", "company"), ("money", "date"))
@@ -32,13 +33,17 @@ def _set(row: MessyRow, col: Column, problem: str, new: object) -> None:
 
 def _break_cells(
     rows: list[MessyRow], sheet: CleanSheet, problem: str, rate: float,
-    rng: random.Random, is_combined: bool,
+    rng: random.Random, is_combined: bool, is_joined: bool,
 ) -> None:
     """Apply one cell problem to a share of the cells it fits."""
     roles, fn = CELL_PROBLEMS[problem]
     columns = [c for c in sheet.columns if c.role in roles]
     if problem in ("missing", "placeholders"):
         columns = [c for c in columns if c.key != sheet.key_column]
+    if problem == "placeholders" and is_joined:
+        # Nobody types "Trenton, TBD 08608". They leave the part out.
+        parts = {p for j in sheet.joins for p in j.parts}
+        columns = [c for c in columns if c.key not in parts]
     is_habit = is_combined and problem in TEAM_HABITS
     pool = _free_cells(rows, columns)
     if is_habit:
@@ -92,19 +97,26 @@ def _next_id(value: str, step: int) -> str:
     return f"{head}{int(number or 0) + step:0{digits or 1}d}"
 
 
+def _other_name(value: object, col: Column, rng: random.Random) -> object:
+    """The same company or person, written the way someone else would."""
+    if str(value) in NICKNAMES:
+        return NICKNAMES[str(value)]
+    fn = CELL_PROBLEMS["company_variants" if col.role == "company" else "casing"][1]
+    return fn(value, col, rng, 0) or value
+
+
 def _near_duplicates(
-    rows: list[MessyRow], sheet: CleanSheet, rate: float, rng: random.Random, options: dict,
+    rows: list[MessyRow], sheet: CleanSheet, rate: float, rng: random.Random,
 ) -> list[MessyRow]:
     """Enter some records a second time, with a new ID and small differences."""
-    names = [c for c in sheet.columns if c.role in ("company", "person")]
+    names = [c for c in sheet.columns if c.role in ("company", "person", "first")]
     last = max(str(r[sheet.key_column]) for r in sheet.rows)
     extras = []
     for n, row in enumerate(rng.sample(rows, _share(rate, len(rows), rng)), start=1):
         cells = dict(sheet.rows[row.source])
         cells[sheet.key_column] = _next_id(last, n)
-        for col in rng.sample(names, min(1, len(names))):
-            fn = CELL_PROBLEMS["company_variants" if col.role == "company" else "casing"][1]
-            cells[col.key] = fn(cells[col.key], col, rng, 0) or cells[col.key]
+        for col in names:
+            cells[col.key] = _other_name(cells[col.key], col, rng)
         for col in sheet.columns:
             if col.role == "phone" and cells[col.key]:
                 cells[col.key] = CELL_PROBLEMS["phone_formats"][1](cells[col.key], col, rng, 0)
@@ -149,10 +161,10 @@ def break_rows(
         _reuse_ids(rows, sheet, options["reused_ids"], rng)
     for problem in CELL_PROBLEMS:
         if options.get(problem):
-            _break_cells(rows, sheet, problem, options[problem], rng, is_combined)
+            _break_cells(rows, sheet, problem, options[problem], rng, is_combined, bool(options.get("joined_columns")))
     extras: list[MessyRow] = []
     if options.get("near_duplicates"):
-        extras += _near_duplicates(rows, sheet, options["near_duplicates"], rng, options)
+        extras += _near_duplicates(rows, sheet, options["near_duplicates"], rng)
     if options.get("exact_duplicates"):
         extras += _exact_duplicates(rows, options["exact_duplicates"], rng)
     return _insert(rows, extras, rng)

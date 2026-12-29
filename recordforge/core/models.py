@@ -36,6 +36,8 @@ class DocumentData:
     vendor: Party
     line_items: list[LineItem] = field(default_factory=list)
     notes: str = ""
+    buyer_label: str = "Bill To"
+    vendor_label: str = "From"
 
     @property
     def subtotal(self) -> Decimal:

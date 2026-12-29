@@ -93,6 +93,11 @@ outside the public repo.
 - **SQL INSERT and Parquet export**, with SQL written in correct
   foreign-key order so it loads cleanly.
 
+**Messy customer lists (v2.2.0, Python package)**
+- Contacts, companies and deals that link together, in three styles of mess.
+- Answer key, clean list and rules file with every messy list.
+- Matching invoices, quotes, letters and forms, with an index of record IDs.
+
 ### Next: fits into your pipeline
 - **pytest plugin, dbt-seed output, and CI recipes.**
 - **Integrity breakers** — deliberately invalid data (orphan keys, ragged rows,
@@ -102,8 +107,8 @@ outside the public repo.
 - **More document types** with full guardrails: bank statement, pay stub,
   remittance advice, delivery note, and tax forms (W-2 / 1099). Every one
   watermarked, with fictitious non-routable identifiers and provenance metadata.
-- **Ground-truth labels** shipped beside each document, so you can auto-score an
-  OCR or extraction pipeline.
+- **Ground-truth labels** for every document type, so you can auto-score an OCR
+  or extraction pipeline. Customer documents have an index of record IDs now.
 - **Provenance metadata** backing the visible watermark.
 
 ### Later, if the need is there

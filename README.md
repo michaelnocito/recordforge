@@ -178,6 +178,36 @@ work that matters.
 
 ---
 
+## Messy Lists With an Answer Key
+
+```
+recordforge generate-messy --list crm --rows 200 --documents 10
+recordforge generate-messy --list contacts --style combined --level heavy --format csv
+recordforge generate-messy --list deals --problems "date_formats=0.4,title_rows=1"
+```
+
+`--list crm` makes contacts, companies and deals that link together. You can
+also ask for one of them, or for `vendors`, `transactions`, `employees`,
+`inventory` or a short `customers` list.
+
+`--style` sets how the file got messy:
+
+- `tracker`: one person's working file, kept up for years
+- `export`: pulled out of a system being switched off
+- `combined`: three teams' lists pasted together, each with its own habits
+
+Each messy list comes with three more files: an answer key that names every
+problem by row, the clean list, and rules that
+[Spreadsheet Cleaner](https://michaelnocito.github.io/spreadsheet-cleaner/)
+can check your result against. `--documents` adds invoices, quotes, letters and
+forms for people on the list, with an index of which record each belongs to.
+Run `recordforge list-types` to see all 34 problems.
+
+These lists are in the Python package. The Windows download is an earlier
+version and does not have them.
+
+---
+
 ## Run from Python (Developers)
 
 Requires Python 3.11+ and pip.
@@ -251,11 +281,13 @@ recordforge/
 │   │   ├── documents/           ← one module per document type
 │   │   ├── data/                ← one module per data type
 │   │   └── related.py           ← built-in customers→transactions→payments bundle
+│   ├── messy/                   ← messy lists: problems, layout, answer key, customer lists, documents
 │   ├── schema/                  ← YAML/JSON schema loader, column types, FK graph + build engine
 │   ├── renderers/               ← pdf, docx, html, xlsx, csv, json, jsonl, sql, parquet
-│   └── ui/                      ← pywebview API bridge + wizard HTML
+│   └── ui/                      ← pywebview API bridge + app window
 ├── examples/                    ← sample schema files (shop.yml, org.json)
 ├── tests/
+│   ├── test_messy.py
 │   └── test_smoke.py
 ├── installer.iss                ← Inno Setup script
 ├── requirements.txt
@@ -295,8 +327,8 @@ A free browser-based suite for breaking into data analytics — SQL, Excel, Pyth
 12 lessons per module, real in-browser environments, honest readiness score. No install, no login.
 
 **[🧼 Spreadsheet Cleaner](https://michaelnocito.github.io/spreadsheet-cleaner/)** —
-A beginner Python project where you build a real data-cleaning tool layer by layer.
-The Messy Data output from RecordForge pairs directly with this cleaner.
+Check, fix and match a messy spreadsheet before it moves.
+RecordForge's messy lists are made to test it.
 
 **[LinkedIn](https://www.linkedin.com/in/michaelnocito)** — implementation analyst · 8 years enterprise implementation
 

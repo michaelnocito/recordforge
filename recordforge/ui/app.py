@@ -173,7 +173,7 @@ class API:
     def _generate_messy(self, spec: dict, qty: int, out_folder: str) -> list[str]:
         """Make messy lists from the messy screen's choices."""
         docs = rf.generate_messy(
-            list_type=spec.get("list", "customers"),
+            list_type=spec.get("list", "crm"),
             format=(spec.get("format") or "xlsx").lower(),
             count=qty,
             output=out_folder,
@@ -181,6 +181,8 @@ class API:
             style=spec.get("style", "tracker"),
             level=spec.get("level", "typical"),
             problems=spec.get("problems"),
+            documents=max(0, min(int(spec.get("documents") or 0), 100)),
+            document_format=(spec.get("documentFormat") or "pdf").lower(),
         )
         return [str(d.path) for d in docs]
 

@@ -5,7 +5,7 @@ App brief
 1. Job: someone who cleans or moves data opens this to get a messy test spreadsheet, or a sample document, that looks real and holds no real data.
 2. Core action: pick a list, press Make files. Two taps from opening.
 3. Always in view: what will be made, and the Make files button.
-4. Keep list: 6 document types; 8 data types; documents and data together; how many; seed; PDF, Word, HTML; Excel, CSV, JSON, JSONL; rows; the 8 simple errors with light, medium, heavy; output folder; open a file; open the folder; check for updates.
+4. Keep list: messy lists with answer keys and matching documents; 6 document types; 8 data types; documents and data together; how many; seed; PDF, Word, HTML; Excel, CSV, JSON, JSONL; rows; the 8 simple errors with light, medium, heavy; output folder; open a file; open the folder; check for updates.
 5. In the way: a three-step wizard, so everything is on one screen now.
 6. Lessons: none.
 On: accessibility, words, look, screens. Off: hosted pages, sign-in, saved data (nothing is stored), lessons, guides.
@@ -124,6 +124,7 @@ footer{border-top:1px solid var(--line);padding:14px 24px;text-align:center;font
       <div class="field"><label for="qty" id="qtyLabel">How many</label><input type="number" id="qty" value="1" min="1" max="20"></div>
       <div class="field" data-for="messy data both"><label for="rows">Rows in each</label><input type="number" id="rows" value="120" min="1" max="100000"></div>
     </div>
+    <div class="field" id="docsField" data-for="messy"><label for="docs">Matching documents</label><div class="two"><input type="number" id="docs" value="0" min="0" max="100" aria-describedby="docsHelp"><select id="docsFormat" aria-label="Format of matching documents"><option value="pdf">PDF</option><option value="docx">Word</option><option value="html">HTML</option></select></div><small id="docsHelp">Invoices, quotes, letters and forms for people on the list.</small></div>
     <div class="field"><label for="seed">Repeat number <small>(optional)</small></label><input type="number" id="seed" aria-describedby="seedHelp"><small id="seedHelp">Use the same number to get the same content again.</small></div>
     <div class="field"><span class="lab">Save in</span><div class="folder" id="folder">~/Documents/recordforge</div><button class="soft" type="button" id="change">Change folder</button></div>
     <p class="plan" id="plan" aria-live="polite"></p>
@@ -160,7 +161,7 @@ function check(name,key,title,text){
 const chosen=name=>[...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i=>i.value);
 
 function drawCatalog(){
-  $("lists").replaceChildren(...catalog.lists.map((x,i)=>pick("radio","list",x.key,x.title,x.columns.join(", "),i===0)));
+  $("lists").replaceChildren(...catalog.lists.map((x,i)=>pick("radio","list",x.key,x.title,x.text,i===0)));
   $("styles").replaceChildren(...catalog.styles.map((x,i)=>pick("radio","style",x.key,x.label,x.summary,i===0)));
   $("levels").replaceChildren(...catalog.levels.map(k=>pick("radio","level",k,LEVEL_NAMES[k]||k,"",k==="typical")));
   $("problems").replaceChildren(...Object.keys(GROUPS).flatMap(g=>{
@@ -200,7 +201,9 @@ function plan(){
   if(mode==="messy"){
     if(!catalog)return;
     $("ownNote").textContent=own?"Your own mix. The style above still sets whether teams have their own habits.":"Ticked now: the usual mix for the style above.";
-    $("plan").textContent=`Makes ${q===1?"a messy file with":q+" messy files, each with"} an answer key, a clean copy, and rules for Spreadsheet Cleaner.`;
+    const list=catalog.lists.find(x=>x.key===chosen("list")[0]), docs=list.has_documents?num("docs",0,100):0, isSet=list.key==="crm";
+    $("docsField").hidden=!list.has_documents;
+    $("plan").textContent=isSet?`Makes ${q===1?"three linked messy files":q+" sets of three linked messy files"}. Each file has an answer key, a clean copy, and rules for Spreadsheet Cleaner.${docs?` ${docs} matching documents too.`:""}`:`Makes ${q===1?"a messy file with":q+" messy files, each with"} an answer key, a clean copy, and rules for Spreadsheet Cleaner.${docs?` ${docs} matching documents too.`:""}`;
   }else{
     const n=types().length*q;$("plan").textContent=n?`Makes ${n} ${n===1?"file":"files"}.`:"";
   }
@@ -214,12 +217,12 @@ function make(){
   const seed=$("seed").value.trim(), dirty={};
   chosen("dirty").forEach(k=>{dirty[k]=parseFloat($("dirtyLevel").value)});
   const payload={mode,docTypes:types(),quantity:num("qty",1,20),outputFolder:$("folder").textContent,format:$("docFormat").value,dataFormat:$("dataFormat").value,rows:num("rows",1,100000),dirty,seed:seed===""?null:parseInt(seed,10)};
-  if(mode==="messy")payload.messy={list:chosen("list")[0],style:chosen("style")[0],level:chosen("level")[0],problems:own?ownRates():null,format:$("messyFormat").value,rows:payload.rows};
+  if(mode==="messy")payload.messy={list:chosen("list")[0],style:chosen("style")[0],level:chosen("level")[0],problems:own?ownRates():null,documents:catalog.lists.find(x=>x.key===chosen("list")[0]).has_documents?num("docs",0,100):0,documentFormat:$("docsFormat").value,format:$("messyFormat").value,rows:payload.rows};
   if(!api()){fail("Open this in the RecordForge app to make files.");return}
   const go=$("go");go.disabled=true;go.textContent="Making files…";
   api().generate(payload).then(show).catch(e=>fail("That didn't work: "+e)).finally(()=>{go.disabled=false;go.textContent="Make files"});
 }
-const KINDS=[["_messy.","The messy list"],["_answer_key.","What is wrong, row by row"],["_clean.","The same list, correct"],["_rules.","Rules for Spreadsheet Cleaner"]];
+const KINDS=[["_messy.","The messy list"],["_answer_key.","What is wrong, row by row"],["_clean.","The same list, correct"],["_rules.","Rules for Spreadsheet Cleaner"],["_document_index.","Which record each document belongs to"]];
 function show(r){
   if(!r||!r.success){fail("That didn't work: "+((r&&r.error)||"unknown error"));return}
   const h=document.createElement("h2");h.textContent=`${r.files.length} ${r.files.length===1?"file":"files"} ready`;

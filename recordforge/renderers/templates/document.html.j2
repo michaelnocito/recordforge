@@ -65,7 +65,7 @@
 
   <div class="parties">
     <div class="party">
-      <h3>Bill To</h3>
+      <h3>{{ data.buyer_label }}</h3>
       <p><strong>{{ data.buyer.name }}</strong></p>
       <p>{{ data.buyer.address1 }}</p>
       <p>{{ data.buyer.address2 }}</p>
@@ -73,7 +73,7 @@
       <p>{{ data.buyer.email }}</p>
     </div>
     <div class="party">
-      <h3>From</h3>
+      <h3>{{ data.vendor_label }}</h3>
       <p><strong>{{ data.vendor.name }}</strong></p>
       <p>{{ data.vendor.address1 }}</p>
       <p>{{ data.vendor.address2 }}</p>

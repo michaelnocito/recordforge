@@ -5,18 +5,37 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from recordforge.messy.models import (
-    Change, CleanSheet, MessyRow, MessyTable, SheetRow,
+    Change, CleanSheet, Column, Join, MessyRow, MessyTable, SheetRow,
 )
 
 _SIDE_NOTES = ("ok", "see Dana", "dup?", "called 3/4", "check this", "left msg", "per Tom", "??")
 _REPEAT_EVERY = 40
 
 
-def _headers(sheet: CleanSheet, options: dict, rng: random.Random) -> tuple[list[str], list[Change]]:
+def _shown(sheet: CleanSheet, options: dict) -> list[Column | Join]:
+    """The columns as the messy file has them, with some squeezed together."""
+    joins = sheet.joins if options.get("joined_columns") else []
+    owner = {part: join for join in joins for part in join.parts}
+    shown: list[Column | Join] = []
+    for col in sheet.columns:
+        item = owner.get(col.key, col)
+        if item not in shown:
+            shown.append(item)
+    return shown
+
+
+def _headers(
+    sheet: CleanSheet, shown: list[Column | Join], options: dict, rng: random.Random,
+) -> tuple[list[str], list[Change]]:
     """Pick the header text, swapping in the odd names real files use."""
     headers, changes = [], []
-    for col in sheet.columns:
+    for col in shown:
         text = col.label
+        if isinstance(col, Join):
+            parts = ", ".join(sheet.column(p).label for p in col.parts)
+            changes.append(Change("joined_columns", col.label, text, f"Split into {parts}"))
+            headers.append(text)
+            continue
         if options.get("header_names") and col.aliases:
             text = rng.choice(col.aliases)
             changes.append(Change("header_names", col.key, text, col.label))
@@ -34,16 +53,16 @@ def _title_rows(sheet: CleanSheet, width: int, rng: random.Random) -> list[Sheet
     return [SheetRow("title" if t else "blank", [t] + [""] * (width - 1)) for t in lines]
 
 
-def _money_columns(sheet: CleanSheet) -> list[int]:
-    return [i for i, c in enumerate(sheet.columns) if c.role == "money"]
+def _money_columns(shown: list[Column | Join]) -> list[int]:
+    return [i for i, c in enumerate(shown) if isinstance(c, Column) and c.role == "money"]
 
 
-def _subtotal(sheet: CleanSheet, block: list[MessyRow], label: str) -> SheetRow:
+def _subtotal(sheet: CleanSheet, shown: list[Column | Join], block: list[MessyRow], label: str) -> SheetRow:
     """A total of the correct amounts, so it can be checked."""
-    values: list = [""] * len(sheet.columns)
+    values: list = [""] * len(shown)
     values[0] = label
-    for i in _money_columns(sheet):
-        key = sheet.columns[i].key
+    for i in _money_columns(shown):
+        key = shown[i].key
         amounts = [sheet.rows[r.source][key] for r in block if not r.is_extra]
         values[i] = sum((Decimal(a) for a in amounts if a is not None), Decimal(0))
     return SheetRow("subtotal", values)
@@ -59,8 +78,29 @@ def _blocks(sheet: CleanSheet, rows: list[MessyRow], options: dict) -> list[tupl
     return sorted(blocks.items())
 
 
-def _data_rows(sheet: CleanSheet, block: list[MessyRow]) -> list[SheetRow]:
-    return [SheetRow("data", [r.cells[c.key] for c in sheet.columns], r) for r in block]
+def _flip_names(sheet: CleanSheet, shown: list, rows: list[MessyRow], rate: float, rng: random.Random) -> None:
+    """Write some joined names last name first. One team always does."""
+    join = next((j for j in shown if isinstance(j, Join) and j.flipped), None)
+    if join is None or not rate:
+        return
+    is_combined = any(r.office for r in rows)
+    for row in rows:
+        is_hit = row.office == 1 if is_combined else rng.random() < rate
+        if is_hit and not row.is_extra and all(row.cells[p] for p in join.parts):
+            seen, fixed = join.render(row.cells, True), join.render(sheet.rows[row.source])
+            row.changes.append(Change("name_order", join.label, seen, fixed))
+
+
+def _data_rows(shown: list[Column | Join], block: list[MessyRow]) -> list[SheetRow]:
+    out = []
+    for row in block:
+        flipped = {c.column for c in row.changes if c.problem == "name_order"}
+        values = [
+            c.render(row.cells, c.label in flipped) if isinstance(c, Join) else row.cells[c.key]
+            for c in shown
+        ]
+        out.append(SheetRow("data", values, row))
+    return out
 
 
 def _add_blank_rows(rows: list[SheetRow], width: int, rng: random.Random) -> None:
@@ -134,15 +174,17 @@ def lay_out(
     sheet: CleanSheet, broken: list[MessyRow], options: dict[str, float], rng: random.Random,
 ) -> MessyTable:
     """Build the physical sheet and finish the list of changes."""
-    headers, changes = _headers(sheet, options, rng)
+    shown = _shown(sheet, options)
+    headers, changes = _headers(sheet, shown, options, rng)
+    _flip_names(sheet, shown, broken, options.get("name_order", 0), rng)
     width = len(headers)
     body: list[SheetRow] = []
     for name, block in _blocks(sheet, broken, options):
         if options.get("section_rows") and name:
             body.append(SheetRow("section", [name.upper()] + [""] * (width - 1)))
-        body += _data_rows(sheet, block)
-        if options.get("subtotals") and _money_columns(sheet):
-            body.append(_subtotal(sheet, block, f"{name} total".strip()))
+        body += _data_rows(shown, block)
+        if options.get("subtotals") and _money_columns(shown):
+            body.append(_subtotal(sheet, shown, block, f"{name} total".strip()))
     if options.get("blank_rows"):
         _add_blank_rows(body, width, rng)
     if options.get("repeated_headers"):

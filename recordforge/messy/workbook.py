@@ -8,6 +8,7 @@ from pathlib import Path
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
 
 from recordforge.messy.catalog import CSV_ONLY, EXCEL_ONLY, PROBLEMS
 from recordforge.messy.models import CleanSheet, MessyTable, plain
@@ -28,11 +29,11 @@ def _cell_value(value: object) -> object:
 
 
 def _widths(ws) -> None:
-    for cells in ws.columns:
-        letter = cells[0].column_letter if hasattr(cells[0], "column_letter") else None
-        if letter:
-            longest = max(len(str(c.value)) if c.value is not None else 0 for c in cells[:200])
-            ws.column_dimensions[letter].width = min(max(longest + 2, 9), 34)
+    """Fit columns to their usual text, so one long title can't stretch one."""
+    for number, cells in enumerate(ws.columns, start=1):
+        lengths = sorted(len(str(c.value)) for c in cells[:200] if c.value is not None)
+        usual = lengths[int(len(lengths) * 0.9)] if lengths else 0
+        ws.column_dimensions[get_column_letter(number)].width = min(max(usual + 2, 9), 34)
 
 
 def _write_messy_sheet(ws, table: MessyTable) -> None:
@@ -118,10 +119,20 @@ def _sheet(wb: Workbook, title: str, headers: list[str], rows: list[list]) -> No
     _widths(ws)
 
 
+def _labels(table: MessyTable) -> dict[str, str]:
+    """What the answer key calls each column. Squeezed ones say where to look."""
+    labels = {c.key: c.label for c in table.sheet.columns}
+    if table.options.get("joined_columns"):
+        for join in table.sheet.joins:
+            labels[join.label] = join.label
+            labels.update({p: f"{labels[p]} (in {join.label})" for p in join.parts})
+    return labels
+
+
 def write_answer_key(table: MessyTable, messy_name: str, path: Path) -> None:
     """Write what was broken, where, and the correct list."""
     sheet = table.sheet
-    labels = {c.key: c.label for c in sheet.columns}
+    labels = _labels(table)
     counts = problem_counts(table)
     wb = Workbook()
     wb.remove(wb.active)
