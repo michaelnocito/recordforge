@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ---
 
+## [2.3.2] - 2026-12-29
+
+### Fixed
+- Browser version: line items on a document preview can be read in dark mode.
+
 ## [2.3.1] - 2026-12-29
 
 ### Fixed
