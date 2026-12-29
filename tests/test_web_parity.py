@@ -6,6 +6,7 @@ every file can be compared directly. Skipped when Node is not installed.
 
 import csv
 import json
+import re
 import os
 import random
 import shutil
@@ -174,3 +175,12 @@ def test_built_page_is_up_to_date():
 
     page = HERE.parent / "docs/app/index.html"
     assert page.read_text(encoding="utf-8") == build(False)
+
+
+def test_row_styles_do_not_clash_with_the_page():
+    """A list row must not share a class with a page part, or it picks up that part's layout."""
+    src = HERE.parent / "web/src"
+    css, ui = (src / "style.css").read_text("utf-8"), (src / "ui.js").read_text("utf-8")
+    assert '<tr class="row-${r.kind}' in ui
+    assert not re.findall(r"(?:^|[},\s])\.row-", re.sub(r"\.grid \.row-", "", css))
+    assert "row-" not in (src / "page.html").read_text("utf-8")
