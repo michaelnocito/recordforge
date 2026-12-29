@@ -96,3 +96,12 @@ def _from_data_type(key: str) -> Callable[[random.Random, int], CleanSheet]:
 LIST_REGISTRY: dict[str, Callable[[random.Random, int], CleanSheet]] = {
     key: _from_data_type(key) for key in _COLUMNS
 }
+
+
+def list_cards() -> list[dict]:
+    """Name and columns of each list, for the app's picker."""
+    cards = []
+    for key, build in LIST_REGISTRY.items():
+        sheet = build(random.Random(0), 1)
+        cards.append({"key": key, "title": sheet.title, "columns": [c.label for c in sheet.columns]})
+    return cards

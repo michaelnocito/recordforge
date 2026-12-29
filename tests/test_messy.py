@@ -144,3 +144,16 @@ def test_unknown_choices_are_refused(bad: dict):
 def test_ready_made_mixes_only_name_real_problems():
     for style in STYLES.values():
         assert set(style.problems) <= set(PROBLEMS)
+
+
+def test_window_makes_a_messy_set(tmp_path: Path):
+    from recordforge.ui.app import API
+    api = API()
+    catalog = api.messy_catalog()
+    assert {p["key"] for p in catalog["problems"]} == set(PROBLEMS)
+    result = api.generate({
+        "mode": "messy", "quantity": 2, "seed": 3, "outputFolder": str(tmp_path),
+        "messy": {"list": catalog["lists"][0]["key"], "style": "export", "level": "light",
+                  "problems": None, "format": "csv", "rows": 25},
+    })
+    assert result["success"] and len(result["files"]) == 8

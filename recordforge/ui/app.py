@@ -153,6 +153,37 @@ class API:
             return {"status": "available", "current": current, "latest": latest, "url": url}
         return {"status": "latest", "current": current, "latest": latest or current, "url": url}
 
+    def messy_catalog(self) -> dict:
+        """Everything the messy-spreadsheet screen offers, straight from the engine."""
+        from recordforge.messy import LEVELS, PROBLEMS, STYLES, list_cards
+
+        return {
+            "lists": list_cards(),
+            "styles": [
+                {"key": s.key, "label": s.label, "summary": s.summary, "problems": list(s.problems)}
+                for s in STYLES.values()
+            ],
+            "levels": list(LEVELS),
+            "problems": [
+                {"key": p.key, "label": p.label, "example": p.example, "group": p.group, "rate": p.rate}
+                for p in PROBLEMS.values()
+            ],
+        }
+
+    def _generate_messy(self, spec: dict, qty: int, out_folder: str) -> list[str]:
+        """Make messy lists from the messy screen's choices."""
+        docs = rf.generate_messy(
+            list_type=spec.get("list", "customers"),
+            format=(spec.get("format") or "xlsx").lower(),
+            count=qty,
+            output=out_folder,
+            rows=max(1, int(spec.get("rows") or 120)),
+            style=spec.get("style", "tracker"),
+            level=spec.get("level", "typical"),
+            problems=spec.get("problems"),
+        )
+        return [str(d.path) for d in docs]
+
     def generate(self, payload: dict) -> dict:
         """Generate files from the UI wizard payload.
 
@@ -190,6 +221,9 @@ class API:
             wants_docs = mode in ("documents", "both")
             wants_data = mode in ("data", "both")
             generated_files: list[str] = []
+
+            if mode == "messy":
+                generated_files += self._generate_messy(payload.get("messy") or {}, qty, out_folder)
 
             if wants_docs:
                 if fmt not in {"pdf", "docx", "html"}:

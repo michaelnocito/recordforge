@@ -14,7 +14,7 @@ from recordforge.messy import workbook
 from recordforge.messy.catalog import LEVELS, PROBLEMS, STYLES, build_options
 from recordforge.messy.engine import break_rows
 from recordforge.messy.layout import lay_out
-from recordforge.messy.lists import LIST_REGISTRY
+from recordforge.messy.lists import LIST_REGISTRY, list_cards
 from recordforge.messy.models import CleanSheet, MessyTable
 from recordforge.messy.target_rules import write_rules
 
@@ -49,5 +49,5 @@ def write_set(table: MessyTable, fmt: str, out_dir: Path) -> list[GeneratedDoc]:
 
 __all__ = [
     "LEVELS", "LIST_REGISTRY", "MESSY_FORMATS", "PROBLEMS", "STYLES",
-    "build_options", "make_table", "write_set",
+    "build_options", "list_cards", "make_table", "write_set",
 ]
