@@ -14,6 +14,7 @@ Skipped: Analytics, because this page makes no requests. Saved: only your choice
 Skipped: clean data on its own, SQL, JSON and Parquet files. Those stay in the Python version.
 
 Changelog
+- 2.3.2 (2026-12-29): document line items readable in dark mode.
 - 2.3.1 (2026-12-29): records show across their own row; SAMPLE mark on one line; name shows on phones.
 - 2.3.0 (2026-12-28): first browser version.
 

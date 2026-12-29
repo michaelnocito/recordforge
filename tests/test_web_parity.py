@@ -184,3 +184,11 @@ def test_row_styles_do_not_clash_with_the_page():
     assert '<tr class="row-${r.kind}' in ui
     assert not re.findall(r"(?:^|[},\s])\.row-", re.sub(r"\.grid \.row-", "", css))
     assert "row-" not in (src / "page.html").read_text("utf-8")
+
+
+def test_document_preview_keeps_paper_colors():
+    """The preview is white paper in dark mode too, so its cells must not take the list's color."""
+    css = (HERE.parent / "web/src/style.css").read_text("utf-8")
+    cells = css.index(".paper th,.paper td{")
+    assert "background:#fff" in css[cells:css.index("}", cells)]
+    assert cells > css.index(".grid th,.grid td{")

@@ -5,7 +5,7 @@ from pathlib import Path
 from recordforge.core.models import GeneratedDoc
 from recordforge.core.seed import set_seed
 
-__version__ = "2.3.1"
+__version__ = "2.3.2"
 
 
 DATA_FORMATS = ("xlsx", "csv", "json", "jsonl", "sql", "parquet")
